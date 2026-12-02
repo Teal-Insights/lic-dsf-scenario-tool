@@ -10,7 +10,7 @@ The official World Bank IDA21 template is downloaded separately from the publish
 
 Before release, retain a versioned inventory of exact runtime archives and wheels, publisher provenance, hashes, bundled license files and any redistribution conditions. Record unresolved asset rights as a release gap rather than assuming that availability for download grants redistribution rights.
 
-The in-browser application loads unmodified Pyodide 314.0.7 from `/pyodide/v314.0.7/full/` on the same origin. Those files are not in this source repository. Pyodide is Mozilla Public License 2.0, separate from this application's MIT license. The source release is the full distribution archive `pyodide-314.0.7.tar.bz2` recorded in the decision record. That record includes the served license file and the files compared with the jsDelivr copy of this pin. This repository has not recorded a hash of the full release archive. The published page still downloads the runtime from jsDelivr until this source is published.
+The in-browser application loads unmodified Pyodide 314.0.7 from `/pyodide/v314.0.7/full/` on the same origin. Those files are not in this source repository. Pyodide is Mozilla Public License 2.0, separate from this application's MIT license. The source release is the full distribution archive `pyodide-314.0.7.tar.bz2` recorded in the decision record. That record includes the archive SHA-256, the served license file, and the files compared with the jsDelivr copy of this pin. The published page still downloads the runtime from jsDelivr until this source is published.
 
 ## Evidence required for each distribution
 

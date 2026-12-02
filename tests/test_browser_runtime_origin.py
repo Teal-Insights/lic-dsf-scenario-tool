@@ -29,6 +29,8 @@ class RuntimeOriginTests(unittest.TestCase):
         builder = (ROOT / "poc" / "browser" / "build_wheels.py").read_text(encoding="utf-8")
         self.assertIn('"pyodide": PYODIDE_INDEX', builder)
         self.assertNotIn("jsdelivr", builder)
+        page = (ROOT / "poc" / "browser" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("jsdelivr", page.lower())
 
 
 class _Response:
@@ -115,6 +117,25 @@ class RuntimeProxyTests(unittest.TestCase):
         self.assertEqual(status, 502)
         self.assertNotIn(b"foreign-secret", body)
         self.assertIn(b"unavailable", body)
+
+    def test_same_host_redirect_outside_runtime_prefix_is_refused(self):
+        fake = _Response(b"wrong-path", serve.PYODIDE_ORIGIN + "/official-example.xlsm")
+        with patch("urllib.request.urlopen", return_value=fake):
+            status, _, body = self.exchange("GET", PYODIDE_INDEX + "pyodide.mjs")
+        self.assertEqual(status, 502)
+        self.assertNotIn(b"wrong-path", body)
+        self.assertIn(b"unavailable", body)
+
+    def test_head_rejects_malformed_content_length(self):
+        upstream = serve.PYODIDE_ORIGIN + PYODIDE_INDEX + "pyodide.asm.wasm"
+        fake = _Response(b"abc", upstream, length="99\r\nX-Injected: yes")
+        with patch("urllib.request.urlopen", return_value=fake):
+            status, headers, body = self.exchange("HEAD", PYODIDE_INDEX + "pyodide.asm.wasm")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, b"")
+        self.assertEqual(headers["content-length"], "3")
+        self.assertNotIn("x-injected", headers)
+        self.assertTrue(fake.read_called)
 
     def test_upstream_error_hides_the_response_body(self):
         def raise_error(request, timeout):

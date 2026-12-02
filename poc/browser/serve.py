@@ -105,8 +105,9 @@ class Handler(SimpleHTTPRequestHandler):
             self._send(502, "text/plain; charset=utf-8", _RUNTIME_UNAVAILABLE)
             return True
         with response:
-            host = (urlsplit(response.geturl()).hostname or "").lower()
-            if host != _PYODIDE_HOST:
+            final = urlsplit(response.geturl())
+            host = (final.hostname or "").lower()
+            if host != _PYODIDE_HOST or not final.path.startswith(PYODIDE_INDEX):
                 self._send(502, "text/plain; charset=utf-8", _RUNTIME_UNAVAILABLE)
                 return True
             content_type = response.headers.get("Content-Type", "application/octet-stream")
@@ -114,8 +115,10 @@ class Handler(SimpleHTTPRequestHandler):
                 content_type = "application/octet-stream"
             if self.command == "HEAD":
                 length = response.headers.get("Content-Length")
-                payload = b"" if length is not None else response.read()
-                declared = length if length is not None else str(len(payload))
+                if length is not None and length.isascii() and length.isdigit():
+                    declared = length
+                else:
+                    declared = str(len(response.read()))
                 self.send_response(200)
                 self.send_header("Content-Type", content_type)
                 self.send_header("Content-Length", declared)
