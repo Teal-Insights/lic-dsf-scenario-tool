@@ -92,13 +92,19 @@ check('after a teaching-case Calculate the picker moves on to the next uncalcula
  s=setup({calculated:['no-investment'],own:true});s.preselectNextTeachingCase('own');assert.equal(s.$('builtinInvestmentCase').value,'no-investment','own cases leave the picker alone');
  s=setup({calculated:['no-investment','earlier-benefit','smaller-benefit']});s.$('builtinInvestmentCase').value='earlier-benefit';s.preselectNextTeachingCase('saved-smaller-benefit');assert.equal(s.$('builtinInvestmentCase').value,'earlier-benefit');
 });
-check('reveal: next-step bar while teaching cases remain',()=>{
+check('reveal: never changes page; off step 5 it only refreshes the next-step bar',()=>{
  const s=setup({calculated:['no-investment','earlier-benefit']});s.revealResults();
+ assert.deepEqual(JSON.parse(JSON.stringify(s.calls)),[]);
+ assert(!s.$('teachingNext').classes.has('hidden'),'bar is ready for when the analyst opens step 5');
+ assert(!html.slice(html.indexOf('function revealResults(){'),html.indexOf('function openTeachingNext(')).includes('showPage'));
+});
+check('reveal: next-step bar while teaching cases remain',()=>{
+ const s=setup({calculated:['no-investment','earlier-benefit']});s.$('briefing').classes.add('page-current');s.revealResults();
  assert.deepEqual(JSON.parse(JSON.stringify(s.calls)),[['focus','teachingNextText',{preventScroll:true}],['scroll','teachingNext',{block:'start',behavior:'auto'}]]);
 });
 check('reveal: first chart once all three are calculated, and for any non-teaching comparison',()=>{
  for(const options of [{calculated:['no-investment','earlier-benefit','smaller-benefit']},{teaching:false,own:true}]){
-  const s=setup(options);s.revealResults();
+  const s=setup(options);s.$('briefing').classes.add('page-current');s.revealResults();
   assert.deepEqual(JSON.parse(JSON.stringify(s.calls)),[['focus','firstChartPanel h3',{preventScroll:true}],['scroll','firstChartPanel',{block:'start',behavior:'auto'}]]);
   assert.equal(s.$('firstChartPanel h3').tabIndex,-1);
  }

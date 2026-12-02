@@ -597,7 +597,7 @@ def hosted_page():
         "const blobs=await Promise.all(['standard','briefing'].map(async view=>{const response=await request('/api/export',{...data,view,format:'svg',metric:$('chartMetric').value},true);return await response.blob();}));",
         "const blobs=[];for(const view of ['standard','briefing']){const response=await request('/api/export',{...data,view,format:'svg',metric:$('chartMetric').value},true,'charts');blobs.push(await response.blob());}")
     page = required_replace(page, 'Calculating… this usually takes about half a minute. You can keep editing; a newer draft will need its own calculation.', 'Calculating and drawing the charts…')
-    page = required_replace(page, 'Calculating your saved scenario. The next step will show both chart views.', 'Calculating and drawing the charts…')
+    page = required_replace(page, 'Calculating your saved scenario. When it finishes, both chart views are ready in step 5.', 'Calculating and drawing the charts…')
     # Walkthrough UX: fine print to Notes and Glossary, step purposes, hints, plain step 3 path.
     page = required_replace(page, '<div class="field"><label for="workbookSelect"', '<div class="field hidden"><label for="workbookSelect"')  # S1d
     page = required_replace(page, "'Illustrative draft loaded. Review the inputs, then save and calculate this case.'", "'Teaching case loaded, not saved yet. Click Save scenario, then Calculate and show results.'")  # H3

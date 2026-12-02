@@ -35,6 +35,8 @@ Select **Download and try the official example** to obtain and check the World B
 | 4. Compare | Select calculated cases and choose the case against which differences should be measured. |
 | 5. Export briefing | Review both chart views, edit titles beside the charts and download the complete packet. |
 
+The workspace shows one step at a time. The step links move between them. **Reset** stays on screen while you scroll and returns to upload. It discards only unsaved edits on the screen. Saved workbooks and scenarios stay available to reopen. While a workbook is loading or a scenario is calculating, an indeterminate bar stays on screen. When the calculation finishes, a notice appears. Where the browser allows it, a system notification appears as well. The bar is not a percentage, and the notice is not fresh Excel verification.
+
 The app runs in your browser on your own computer. A pinned generated implementation of the LIC-DSF template reads the supported workbook and calculates deterministically; it does not use AI inference or random sampling. A supported workbook whose projection years are a constant shift from the template's 2024 axis is calculated on those workbook years. Installed Excel is not required for calculation. VBA macros do not run and external workbook links do not refresh.
 
 The supported [World Bank template](docs/template-source.md) contains Ghana-labelled **purely illustrative** data. Those figures are not an official Ghana forecast or DSA. The workbook binary is supplied separately, and the application's license does not grant rights to it. Users can upload their own completed workbook in the supported format; arbitrary template versions are not supported.

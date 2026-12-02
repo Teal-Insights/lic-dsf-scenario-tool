@@ -20,7 +20,7 @@ If the download fails, check your connection and retry. A changed or damaged fil
 
 The official example uses projection years **2024–2044**. The baseline table shows selected observations: **2024, 2026, 2029, 2034, 2039 and 2044**. Check the source and years, then select **I have checked the projection years and baseline values** and **Continue to create a scenario**.
 
-This records your review. It does not independently verify the workbook in Excel. The five workflow steps show progress, not certification.
+This records your review. It does not independently verify the workbook in Excel. The five workflow steps show progress, not certification. Each step is its own page. **Reset** stays in view while you scroll, returns to upload, and does not delete saved workbooks or scenarios.
 
 ## 3. Load, review and calculate the comparison case
 
