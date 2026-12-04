@@ -6,7 +6,7 @@ const hosted=fs.readFileSync(path.join(root,'src/lic_dsf/hosted.py'),'utf8');
 function section(start,end){const a=html.indexOf(start),b=html.indexOf(end,a);assert(a>=0&&b>a);return html.slice(a,b);}
 function line(name){const found=html.split('\n').find(value=>value.startsWith('function '+name+'(')||value.startsWith('async function '+name+'('));assert(found,'Missing actual function '+name);return found;}
 const functions=section('// Workspace recovery:','// End workspace recovery helpers.')+'\n'+
- ['request','readContext','canSwitch','sourceCurrent','renderWorkspaceHint','refreshRunStates'].map(line).join('\n')+'\n'+
+ ['showCalcDetail','request','readContext','canSwitch','sourceCurrent','renderWorkspaceHint','refreshRunStates'].map(line).join('\n')+'\n'+
  section('async function refreshBoot(){','function renderWorkspaceHint')+'\n'+section('async function accepted(x){','function renderEditor');
 const A='a'.repeat(64),B='b'.repeat(64),C='c'.repeat(64),rows=[11,13,15,17,20,22,24,28,30,32,34,36,38];
 function bootData(token='valid-token'){return {token,title:'Neutral test',note:'Illustrative',example_available:true,example_requires_download:false,example_label:'Official illustrative example',illustrative_example:true,workbooks:[{sha:A,label:'Saved workbook'},{sha:B,label:'Another workbook'}]};}
