@@ -278,6 +278,12 @@ The calculation identity changes because the application source changed. Saved c
 
 On 17 November 2026 this revision was published to the public in-browser application. The page, scripts, manifest, fonts and official template object were already the bytes on this branch, so they were left in place. The application wheel was replaced. It is 728,729 bytes and its SHA-256 is `327a5046810af030e84be429eaef9270a22754b358e7600e3dc5598f0e8164b7`. Invalidation `IB8S47MRCYM4E8GQP583D96J1E` completed. The next request for the wheel was a miss and the following request was a hit. `exact_excel` stays pending.
 
+## 18 November 2026: calculation failure cell
+
+Unexpected calculation errors still use the stable code `calculation_failed_private_details_available`. The local application and the in-browser application also show the engine exception type and message beside Calculate. When that message names a generated input, the diagnostic includes the worksheet cell from the pinned library's cell map, such as `Input 4 - External Financing!D16`. The text can contain a workbook value. It stays on the calculation screen until the next calculation, case change, or workbook change, and the local worker writes it to that job's `error.json`. It is not saved on the scenario and not included in a briefing export. A traceback, or an engine message containing a slash or backslash, is omitted. The illustrative hosted server still reports only its generic calculation sentence and deletes the job directory.
+
+The checked case is the library message `input4_blend_variant out of domain: 'IDA NEW Blend fixed' not in {'IDA NEW Blend floating'}`, which names `Input 4 - External Financing!D16`. A coordinate message names the cell for that coordinate. A sequence index does not, because the library message does not identify a coordinate. Numerical results, tolerances, and the 9 November Excel receipt are unchanged. The calculation identity changes because the application source changed, so a saved run from the previous identity is no longer current.
+
 ## 2 December 2026: same-origin Pyodide 314.0.7
 
 This supersedes the jsDelivr download in the 16 November 2026 public in-browser address decision for this source. The in-browser workers and the wheel manifest load unmodified Pyodide 314.0.7 from `/pyodide/v314.0.7/full/` on the page origin. `loadPyodide` receives that directory as `indexURL` and as `packageBaseUrl`. The same pin was loaded from `https://cdn.jsdelivr.net/pyodide/v314.0.7/full/`.

@@ -8,7 +8,7 @@ const cases=['no-investment','earlier-benefit','smaller-benefit'].map(id=>({id,t
 function setup(){
  const elements={};const $=id=>elements[id]??={value:'',textContent:'',innerHTML:'',classList:{toggle:(name,value)=>{s.hidden=value}}};
  const zero=structuredClone(cases[0].scenario_file.definition);zero.terms=null;
- const s={structuredClone,JSON,Array,Object,Number,Error,$,ctx:{inspection:structuredClone(inspection),zero,scenarios:[{id:'saved',name:'Existing'}],builtin_investment_cases:structuredClone(cases)},active:{id:'saved',revision:3},dirty:false,journalDirty:false,contextDirty:false,calculating:false,currentRun:true,draft:{keep:true},sharedNotes:{},editorReference:{},comparison:{old:true},esc:x=>String(x),act:f=>f(),canSwitch:()=>!s.dirty&&!s.journalDirty&&!s.contextDirty,clearComparison:()=>{s.comparison=null},renderEditor:()=>{},chooseDriver:()=>{},goTo:()=>{},status:()=>{},request:()=>{throw Error('Must not save, import or calculate automatically')}};
+ const s={structuredClone,JSON,Array,Object,Number,Error,$,ctx:{inspection:structuredClone(inspection),zero,scenarios:[{id:'saved',name:'Existing'}],builtin_investment_cases:structuredClone(cases)},active:{id:'saved',revision:3},dirty:false,journalDirty:false,contextDirty:false,calculating:false,currentRun:true,draft:{keep:true},sharedNotes:{},editorReference:{},comparison:{old:true},calcDetail:'stale error',esc:x=>String(x),act:f=>f(),canSwitch:()=>!s.dirty&&!s.journalDirty&&!s.contextDirty,clearComparison:()=>{s.comparison=null},showCalcDetail:text=>{s.calcDetail=text},renderEditor:()=>{},chooseDriver:()=>{},goTo:()=>{},status:()=>{},request:()=>{throw Error('Must not save, import or calculate automatically')}};
  vm.createContext(s);vm.runInContext(validation+code,s);s.$('builtinInvestmentCase').value='earlier-benefit';return s;
 }
 let count=0;
@@ -18,7 +18,7 @@ check('actual button loads all prepared inputs without a file object or request'
  Object.defineProperty(s.$('scenarioFile'),'files',{get(){throw Error('File input must not be accessed')}});
  s.$('loadBuiltinInvestment').onclick();
  assert.deepEqual(s.draft,cases[1].scenario_file.definition);assert.deepEqual(s.sharedNotes,cases[1].scenario_file.shared_rationale);
- assert.equal(s.active,null);assert.equal(s.currentRun,false);assert(s.dirty);assert.equal(s.comparison,null);
+ assert.equal(s.active,null);assert.equal(s.currentRun,false);assert(s.dirty);assert.equal(s.comparison,null);assert.equal(s.calcDetail,'');
  assert.equal(cases[1].scenario_file.share_label,'Larger assumed benefit');assert.equal(s.$('shareLabel').value,cases[1].scenario_file.share_label);assert.match(s.$('calcState').textContent,/save and calculate/);
  assert.deepEqual(s.ctx.scenarios,saved);s.draft.delta_paths['20'][6]=99;s.sharedNotes['20']='Edited';assert.deepEqual(s.ctx.builtin_investment_cases,original);
 });
