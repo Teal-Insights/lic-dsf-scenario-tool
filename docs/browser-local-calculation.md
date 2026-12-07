@@ -12,9 +12,7 @@ Calculation runs on the analyst’s computer. Teal Insights does not receive the
 
 The analyst chooses a workbook with the browser’s file picker. The page reads that file in the tab and calculates there. There is no required calculation account, and there is no hosted upload of the workbook for calculation. Saved scenarios and the workbook copy stay in the browser profile for that address. Clearing that site’s data removes them. Charts, briefing packets, and scenario files are downloads on the analyst’s computer. The analyst chooses whether to send a downloaded file.
 
-On the public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/`, the page answers its calculation routes in the tab. The site supplies the page, scripts, wheels, fonts, and the checked official template. The first visit also downloads the Python runtime from jsDelivr. Those requests carry application files and the published template. They do not carry the analyst’s workbook, scenarios, or results. The desktop application calculates through a loopback service on the same computer; [information for IT departments](it-review.md) describes that route, its package, and its signing limits.
-
-The illustrative hosted pilot is a different service. It is not the calculator in the claim above. Its own description states its server boundary, visit lifetime, and refusal of workbook upload.
+On the public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/`, the page answers its calculation routes in the tab. The site supplies the page, scripts, wheels, fonts, the pinned Pyodide runtime, and the checked official template. Those requests carry application files, the runtime, and the published template. They do not carry the analyst’s workbook, scenarios, or results. The desktop application calculates through a loopback service on the same computer; [information for IT departments](it-review.md) describes that route, its package, and its signing limits.
 
 ## Limits
 
@@ -24,7 +22,7 @@ Browser extensions, cloud-sync software, operating-system backups, and email are
 
 A live web address is a separate integrity problem. The bytes the browser runs can change after someone has reviewed them. The current public address reuses paths: replacing the files at those paths changes what a later visit runs, and the cache policy can also keep an older response. The companion note on the delivery path covers that integrity question. This page does not select a delivery architecture, and this repository does not yet contain that companion note.
 
-These design choices do not constitute a completed network or security audit. No security certification is claimed. Loading the page, the Python runtime, or the official template uses the network. CloudFront, jsDelivr, or the template publisher can see ordinary connection information, such as an IP address, for those requests. The application does not require a telemetry service. Browser software, extensions, and the institution’s own endpoint tools have their own network behavior. Do not read this note as an unconditional no-egress guarantee.
+These design choices do not constitute a completed network or security audit. No security certification is claimed. Loading the page, the Python runtime, or the official template uses the network. CloudFront or the template publisher can see ordinary connection information, such as an IP address, for those requests. The application does not require a telemetry service. Browser software, extensions, and the institution’s own endpoint tools have their own network behavior. Do not read this note as an unconditional no-egress guarantee.
 
 Deliberately shared explanations and downloaded briefings can still contain confidential information. Review the actual file before sending it. An export does not anonymise the economics. Values, years, labels, and file hashes may identify a source or analysis.
 

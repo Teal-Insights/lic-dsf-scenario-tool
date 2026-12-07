@@ -2,7 +2,7 @@
 
 The public software repository and users' analytical work are separate. Completed workbooks, analyst names and notes, saved collections, calculation caches, exports, logs and screenshots are local working material unless their owner deliberately reviews and shares a copy.
 
-Do not attach workbooks or analytical records to public issues. A diagnostic should reveal only the minimum technical information needed, after review. A private full-workspace backup and a shareable chart/data export have different content. Backups include workbooks and private saved records; this preview has no internal-export button. Follow the [backup and recovery instructions](privacy-recovery.md). Neither a backup nor a shareable export makes economic data anonymous by itself.
+Do not attach workbooks or analytical records to public issues. A diagnostic should reveal only the minimum technical information needed, after review. A failed calculation in the local or in-browser workspace can show the engine message and worksheet cell on screen and in that job's local `error.json`. The text can include a value from the workbook. Review it before sharing. It is not included in a briefing export. A private full-workspace backup and a shareable chart/data export have different content. Backups include workbooks and private saved records; this preview has no internal-export button. Follow the [backup and recovery instructions](privacy-recovery.md). Neither a backup nor a shareable export makes economic data anonymous by itself.
 
 Public releases are assembled from an explicit reviewed inventory, not a recursive copy of a working directory. File contents, names, symlinks, binary/embedded material, generated distributions and Git history must be checked. A deletion from the current tree does not remove historical disclosure. `.gitignore` is useful housekeeping but is not a publication security boundary.
 
@@ -18,7 +18,7 @@ The [release-control procedure](release-controls.md) distinguishes source admiss
 
 The local preview has no public feed or automated content moderation. Project maintainers still need reporting and removal arrangements for public contributor/support surfaces. Any future hosted content feature must define operator responsibilities, retention and safe handling before launch. See the [DPG evidence register](dpg-evidence.md) and [security policy](../SECURITY.md).
 
-The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` serves the application files and the checked official template from a private S3 bucket. Analyst workbooks, scenarios and notes remain in the visitor's browser profile for that address. Publishing the address does not publish a visitor's workbook. The template object is not part of the source repository.
+The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` serves the application files, the pinned Pyodide 314.0.7 runtime, and the checked official template from a private S3 bucket. Analyst workbooks, scenarios and notes remain in the visitor's browser profile for that address. Publishing the address does not publish a visitor's workbook. The template object and the Pyodide runtime are not part of the source repository. The runtime is Mozilla Public License 2.0, and its archive is recorded in the [decision record](decisions.md).
 
 ## Ministry-facing legal notices
 
