@@ -4,6 +4,8 @@ title: LIC-DSF Scenario Analysis Tool
 
 Explore how different macroeconomic and financing assumptions affect debt indicators in your LIC-DSF workbook. Save alternatives, explain your reasoning, compare the results and prepare a briefing with charts and underlying data.
 
+A SovTech tool, built by Teal Insights and commissioned by NatureFinance.
+
 **Early-stage preview.** We are developing this tool iteratively and welcome co-design with ministries of finance, international financial institutions and other stakeholders. It is not an official IMF or World Bank product. Fresh Microsoft Excel verification remains pending.
 
 ## Download and start

@@ -14,7 +14,7 @@ Before release, retain a versioned inventory of exact runtime archives and wheel
 
 | Component | Evidence available in the assessed build | Release requirement |
 | --- | --- | --- |
-| Application source and documentation | MIT LICENSE with Teal Insights copyright | Confirm provenance and licensing authority for every newly admitted file. |
+| Application source and documentation | MIT LICENSE with NatureFinance copyright and credit to Teal Insights as author | Confirm provenance and licensing authority for every newly admitted file. |
 | `excel-grapher` | Exact public Git revision in `pyproject.toml`; installed evaluator includes an MIT license | Retain the revision, origin and full notice. Verify the public source remains obtainable during a clean install. |
 | Python packages and native libraries | Direct dependency pins and installed package metadata/notices | Capture the complete platform-specific resolved dependency inventory and exact archives. Retain full embedded license texts, including vendored/native components. |
 | IBM Plex Serif and Inter | Unmodified OFL1.1 font files and copyright/license notices bundled in the source and wheel; no proprietary brand font required | Verify the exact font inventory and retain both OFL notices in each package. Matplotlib retains its own bundled fonts/notices as dependencies. |
