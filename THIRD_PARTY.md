@@ -16,7 +16,7 @@ The in-browser application loads unmodified Pyodide 314.0.7 from `/pyodide/v314.
 
 | Component | Evidence available in the assessed build | Release requirement |
 | --- | --- | --- |
-| Application source and documentation | MIT LICENSE with Teal Insights copyright | Confirm provenance and licensing authority for every newly admitted file. |
+| Application source and documentation | MIT LICENSE with NatureFinance copyright and credit to Teal Insights as author | Confirm provenance and licensing authority for every newly admitted file. |
 | `lic-dsf-2025-08-12` | Exact public Git revision in `pyproject.toml`; the library is MIT-licensed and carries its own NOTICE for material it contains | Retain the revision, origin and full notice. This application does not redistribute the library's workbook fixture. Verify the public source remains obtainable during a clean install. The 13 September 2026 dependency audit does not cover this package. |
 | Python packages and native libraries | Direct dependency pins and installed package metadata/notices | Capture the complete platform-specific resolved dependency inventory and exact archives. Retain full embedded license texts, including vendored/native components. |
 | IBM Plex Serif and Inter | Unmodified OFL1.1 font files and copyright/license notices bundled in the source and wheel; no proprietary brand font required | Verify the exact font inventory and retain both OFL notices in each package. Matplotlib retains its own bundled fonts/notices as dependencies. |
