@@ -248,7 +248,7 @@ This supersedes the 9 November 2026 label "proof of concept" for the in-browser 
 
 ## 16 November 2026: public in-browser address
 
-The supported public address of the in-browser application is `https://d3iptw2fvdc3fp.cloudfront.net/`. `/` is the five-step workspace. The desktop application remains available through the local server. This address is the static in-browser application. The illustrative hosted server described in `docs/hosted-pilot.md` is a separate service.
+The supported public address of the in-browser application is `https://d3iptw2fvdc3fp.cloudfront.net/`. `/` is the five-step workspace. The desktop application remains available through the local server. This address is the static in-browser application. A separate illustrative hosted server was still in the source at this date. The 17 November 2026 removal decision below withdraws it.
 
 CloudFront terminates HTTPS for that hostname. The distribution ID is `E17B33HD6XO4KP`. Its first origin was the instance public DNS name over HTTP on port 80. The private S3 origin below supersedes that origin.
 
@@ -277,6 +277,44 @@ The library also bakes the template's classification, CPIA, remittance and GDP r
 The calculation identity changes because the application source changed. Saved current-run matches from the previous identity are no longer current. The official-example regression fixture was not rewritten.
 
 On 17 November 2026 this revision was published to the public in-browser application. The page, scripts, manifest, fonts and official template object were already the bytes on this branch, so they were left in place. The application wheel was replaced. It is 728,729 bytes and its SHA-256 is `327a5046810af030e84be429eaef9270a22754b358e7600e3dc5598f0e8164b7`. Invalidation `IB8S47MRCYM4E8GQP583D96J1E` completed. The next request for the wheel was a miss and the following request was a hit. `exact_excel` stays pending.
+
+## 17 November 2026: local-calculation note for ministries and IT
+
+[Local calculation for ministries and IT](browser-local-calculation.md) is the forwardable note for issue 20. Calculation in the browser-based calculator runs on the analyst’s computer. Teal Insights does not receive the workbook or results by default. That statement is data confidentiality. It is not a security certification, a completed network audit, or a choice of delivery architecture. A live address remains a separate integrity question for the companion delivery note. This repository does not yet contain that companion note. The current public address reuses paths, so replacing files there changes what a later visit runs.
+
+Before production use, a ministry-facing page must link a Terms of Service and a Privacy Policy on the same origin or an agreed institutional host. The note states what those documents must cover. It does not contain their legal text. Teal Insights drafts them. A maintainer reviews the draft against the note. Counsel reviews them when Teal Insights’ counsel requires that review. Canonical URLs are not yet assigned. The drafting task is issue 22; the counsel-approved copy will be linked or attached there.
+
+Numerical coverage, the Excel receipt, and the absolute tolerance `1e-6` are unchanged.
+
+## 17 November 2026: remove the illustrative hosted pilot
+
+This supersedes the boundary that kept a separate Waitress and Caddy illustrative server beside the desktop application and the public in-browser application.
+
+That pilot is removed from the source. The removed pieces are `hosted_server.py`, `hosted.py`, `hosted_wait.js`, the hosted cache, queue, export and worker modules, the deploy image and Caddy files, `.dockerignore`, `docs/hosted-pilot.md`, and the pilot verification scripts and tests. Waitress was never a package dependency.
+
+The desktop application and the in-browser application remain. Both still start from `web.html` and the shared calculation modules. The shared page no longer includes the visit-deletion control. A failed workbook or boot read still keeps the current screen and offers **Retry loading**.
+
+Visit limits, the one-hour visit lifetime, and the hosted no-upload boundary are no longer product behavior. Earlier decision entries that describe that pilot record the service as it was. They do not keep it in the tree.
+
+The calculation identity, the absolute tolerance `1e-6`, the 9 November Excel receipt, and the CloudFront private-S3 origin are unchanged.
+
+## 18 November 2026: calculation failure cell
+
+Unexpected calculation errors still use the stable code `calculation_failed_private_details_available`. The local application and the in-browser application also show the engine exception type and message beside Calculate. When that message names a generated input, the diagnostic includes the worksheet cell from the pinned library's cell map, such as `Input 4 - External Financing!D16`. The text can contain a workbook value. It stays on the calculation screen until the next calculation, case change, or workbook change, and the local worker writes it to that job's `error.json`. It is not saved on the scenario and not included in a briefing export. A traceback, or an engine message containing a slash or backslash, is omitted.
+
+The checked case is the library message `input4_blend_variant out of domain: 'IDA NEW Blend fixed' not in {'IDA NEW Blend floating'}`, which names `Input 4 - External Financing!D16`. A coordinate message names the cell for that coordinate. A sequence index does not, because the library message does not identify a coordinate. Numerical results, tolerances, and the 9 November Excel receipt are unchanged. The calculation identity changes because the application source changed, so a saved run from the previous identity is no longer current.
+
+## 2 December 2026: same-origin Pyodide 314.0.7
+
+This supersedes the jsDelivr download in the 16 November 2026 public in-browser address decision for this source. The in-browser workers and the wheel manifest load unmodified Pyodide 314.0.7 from `/pyodide/v314.0.7/full/` on the page origin. `loadPyodide` receives that directory as `indexURL` and as `packageBaseUrl`. The same pin was loaded from `https://cdn.jsdelivr.net/pyodide/v314.0.7/full/`.
+
+The runtime files are not in this source tree. The source release is the full distribution archive `pyodide-314.0.7.tar.bz2` at `https://github.com/pyodide/pyodide/releases/download/314.0.7/pyodide-314.0.7.tar.bz2`, tag `314.0.7`, commit `b1e4fcc2488962f6360a97f19b9982d6fdb5d16f` (337,536,678 bytes, SHA-256 `192b5864e6e6d30ab074861af800cb8b4acb0998ef0f9342c3367448aeb86645`). The license at that commit is Mozilla Public License 2.0, separate from this application's MIT license.
+
+From a source checkout, `python poc/browser/serve.py` serves one filename under `/pyodide/v314.0.7/full/` by reading it from `https://d3iptw2fvdc3fp.cloudfront.net`. A redirect whose final host or path leaves that directory is refused. An upstream error is replaced with a fixed unavailable message.
+
+On 2 December 2026 the public address served these files under `/pyodide/v314.0.7/full/`. Each response carried `Cache-Control: public, max-age=31536000, immutable`. 31536000 seconds is 365 days. `pyodide.mjs` was 17,931 bytes, SHA-256 `6f1d60f7bf529beb300f0f47983c921d3982363640ba20af0e38efdddbc66109`, and matched the jsDelivr file. `pyodide.asm.wasm` was 9,598,218 bytes, SHA-256 `cc36e3cab04fdfc9a63ff13eb52eae2b911bf46c025cc7b281f394bd3de1d5e6`, and matched. `pyodide-lock.json` was 119,077 bytes, SHA-256 `5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010`, and matched. `python_stdlib.zip` was 2,545,637 bytes, SHA-256 `fa1957e5777068fc4f7437f96d860ae2fbe9c19732ba06c84e004ec16dd7dd7a`, and matched. The served `LICENSE` was 16,725 bytes, SHA-256 `1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5`, the same as `LICENSE` at the commit above. These content lengths also matched the jsDelivr objects: `micropip-0.11.1-py3-none-any.whl` 115,486 bytes, `numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl` 2,960,568 bytes, `pyyaml-6.0.3-cp314-cp314-pyemscripten_2026_0_wasm32.whl` 112,901 bytes, `matplotlib-3.10.8-cp314-cp314-pyemscripten_2026_0_wasm32.whl` 6,982,033 bytes, `packaging-26.1-py3-none-any.whl` 95,852 bytes, and `pillow-12.2.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl` 1,037,806 bytes. Those six wheels were not hashed. The lock file names 357 packages. This check did not inventory the rest.
+
+The published page had not switched. `/app-worker.js` was 4,999 bytes and still imported `https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pyodide.mjs`. `/manifest.json` still named that jsDelivr directory. Visitors to the public address still download the runtime from jsDelivr until this source is published. The library pin, result contract, evidence labels, absolute tolerance `1e-6`, and the 9 November Excel receipt are unchanged.
 
 ## 2 December 2026: one step on screen, reset, and calculation progress
 

@@ -2,7 +2,7 @@
 
 The application reads a selected workbook and keeps a separate copy in the chosen data directory. It stores scenarios, results and journal entries locally. The original selected file is not overwritten. The local service binds to `127.0.0.1`; it has no hosted upload service or account system. These design choices do not constitute a completed network or security audit.
 
-The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` keeps the workbook copy and saved scenarios in the browser profile for that address. Clearing the site's data removes them. The site serves the application files and the checked official template from a private S3 bucket. A workbook the analyst supplies stays in the browser. Saved work at that address is separate from a desktop data directory.
+The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` keeps the workbook copy and saved scenarios in the browser profile for that address. Clearing the site's data removes them. The site serves the application files, the pinned Pyodide runtime, and the checked official template from a private S3 bucket. A workbook the analyst supplies stays in the browser. Saved work at that address is separate from a desktop data directory.
 
 The new built-in example route downloads the exact official template directly from the World Bank when you request it. Internet is needed for the first download; a verified local copy supports later offline use. The request carries no private workbook or scenario inputs, though the publisher receives ordinary connection information such as IP address. Prepared teaching assumptions are local application files. This route is included in the alpha.2 source. Check [installation](installation.md) for matching download availability. Source checks do not establish desktop launch acceptance or a completed offline/network audit.
 
@@ -54,10 +54,8 @@ Shared per-input explanations are intentionally included in PDF annexes and comp
 
 ## Network and future hosted use
 
+A forwardable ministry and IT note states the local-calculation claim, its limits, and the Privacy Policy and Terms of Service required before production use: [Local calculation for ministries and IT](browser-local-calculation.md). That note does not select a delivery architecture.
+
 The inspected local server uses a local HTML interface and loopback requests. Dependency installation and obtaining the official template can require external network access. No complete measured offline/network audit is claimed. Cloud-sync software, browser extensions and operating-system backups can create additional copies outside the application's control.
 
-A future online calculator will process visitor assumptions on its server. Its retention period, deletion behavior, operator access, infrastructure logs and privacy notice must be specified and tested before launch. Local storage assurances do not describe a hosted deployment. Keep confidential workbooks and assumptions out of an unreviewed online service.
-
-### Illustrative hosted source recovery
-
-The optional illustrative source uses temporary one-hour visits. A failed delete response does not prove either that the visit remains stored or that deletion completed. The interface keeps the current screen, reports that deletion was not confirmed and allows a deliberate retry. Confirmed deletion returns to entry. An unavailable or expired visit offers entry but cannot restore its server work. Files already downloaded remain on the device; a “download prepared” message alone does not establish that a file was received. These recovery paths require acceptance on the actual release and browser.
+The illustrative Waitress and Caddy pilot has been removed. A future online calculator would process visitor assumptions on its server. Its retention period, deletion behavior, operator access, infrastructure logs and privacy notice must be specified and tested before launch. Local storage assurances do not describe that deployment. Keep confidential workbooks and assumptions out of an unreviewed online service.

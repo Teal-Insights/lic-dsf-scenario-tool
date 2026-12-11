@@ -11,13 +11,14 @@ Explore how alternative macroeconomic and financing assumptions change debt indi
 - [Releases: Windows and Mac downloads](https://github.com/Teal-Insights/lic-dsf-scenario-tool/releases)
 - [Installation guide](docs/installation.md) and [first scenario walkthrough](docs/tutorial.md)
 - [Information you can forward to IT](docs/it-review.md)
+- [Local calculation for ministries and IT](docs/browser-local-calculation.md)
 - [Methods and limits](docs/methodology.md), [verification and reproducible checks](docs/verification.md)
 
 Use the assets attached to the alpha release page; if no downloads are listed, the preview is not yet available. Desktop packages include Python and dependencies. The initial packages target Windows x64 and Apple Silicon/macOS 14+. The Mac wrapper is unsigned and unnotarized. See [platform evidence](docs/accessibility-platforms.md) for the distinction between earlier tests and final-package acceptance. Technical users can also [install from source](docs/source-installation.md).
 
 ## In-browser application
 
-The supported public address is [https://d3iptw2fvdc3fp.cloudfront.net/](https://d3iptw2fvdc3fp.cloudfront.net/). `/` is the five-step workspace running in Pyodide in the tab. `/index.html` is the smaller calculation page. The first visit downloads the Python runtime from jsDelivr. An analyst's workbook is not sent to that server. Choosing the official example loads the checked published template from this site, because the publisher's site does not allow the browser to download it. Saved cases and the workbook copy stay in the browser profile for this address. From a source checkout, `python poc/browser/serve.py` prints two loopback addresses for the same pages. This does not add Excel verification. The library pin and the scoped 9 November receipt are unchanged. See the [architecture note](docs/architecture.md) and the [decision record](docs/decisions.md).
+The supported public address is [https://d3iptw2fvdc3fp.cloudfront.net/](https://d3iptw2fvdc3fp.cloudfront.net/). `/` is the five-step workspace running in Pyodide in the tab. `/index.html` is the smaller calculation page. This source loads pinned Pyodide 314.0.7 from `/pyodide/v314.0.7/full/` on the same origin. The public address stores that runtime. The published page still downloads it from jsDelivr until this source is published. An analyst's workbook is not sent to that server. Choosing the official example loads the checked published template from this site, because the publisher's site does not allow the browser to download it. Saved cases and the workbook copy stay in the browser profile for this address. From a source checkout, `python poc/browser/serve.py` prints two loopback addresses for the same pages. That server reads the runtime from the public site. This does not add Excel verification. The library pin and the scoped 9 November receipt are unchanged. See the [architecture note](docs/architecture.md) and the [decision record](docs/decisions.md).
 
 ## Try the built-in walkthrough
 
@@ -73,11 +74,6 @@ Copyright 2026 Teal Insights. Application code is open source under the [MIT lic
 
 [Help shape the next version](docs/feedback.md), or email [lte@tealinsights.com](mailto:lte@tealinsights.com). Describe what you tried and what would improve your work. Please leave confidential workbooks, analytical data, credentials and private logs out of feedback. Support is best-effort, without a guaranteed response time.
 
-## Recovery in the illustrative hosted source
-
-Failed visit-information or workbook reads keep the current browser workspace and offer **Retry loading**. Save or discard unsaved edits before retrying a workbook switch. The illustrative hosted delete action reports an unconfirmed response and can be retried; it returns to entry only after confirmed deletion. An unavailable or expired visit cannot recover its temporary server work. This source behavior still requires release and live-browser acceptance.
-
-
 ## Save a case, then prepare its briefing
 
 **Save scenario** creates a case when a new draft is open and updates the selected case when an existing one is open. Renaming an existing case keeps its identity. To keep another alternative, choose **Start a new scenario** or **Duplicate this scenario**, then give it a distinct workspace name and legend label.
@@ -85,5 +81,3 @@ Failed visit-information or workbook reads keep the current browser workspace an
 Saving preserves inputs. A new or numerically changed case needs **Calculate and show results** before it can join a comparison. Select current calculated cases in step 4, choose the comparison case, and compare them before downloading a briefing. Existing current calculations remain usable after text-only edits. Chart-text changes pause downloads until they are applied to both views or discarded.
 
 If the packet download does not appear, choose **Save prepared briefing packet** to save the same bytes without preparing another export. The link remains available while that saved comparison is unchanged and the page is open. Input, source, selection or chart-text changes clear it; prepare the current comparison again. A prepared link is not confirmation that a file was saved. Open the ZIP and review its contents before sharing.
-
-Hosted visits remain illustrative and temporary. They expire after one hour; the configured admission limit is twelve visits, or the explicit provisional workshop setting of twenty-five. No workbook upload or private-journal entry is added by this guidance.
