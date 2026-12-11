@@ -65,7 +65,7 @@ check('all three calculated: bar hidden, tracker text left alone',()=>{
 });
 check('a saved but not calculated case: the bar says to calculate it and opens it, never offers a reload',async()=>{
  const s=setup({calculated:['no-investment'],stale:['earlier-benefit']});s.renderTeachingNext();
- assert.equal(s.$('teachingNextText').textContent,'No investment ready. Next: Larger assumed benefit is saved but not calculated. Open it, then click Calculate and show results.');
+ assert.equal(s.$('teachingNextText').textContent,'No investment ready. Next: Larger assumed benefit is saved but not calculated. Open it, then click Calculate.');
  assert.equal(s.$('teachingNextGo').textContent,'Open Larger assumed benefit →');assert.equal(s.$('teachingNextGo').dataset.open,'saved-earlier-benefit');
  await s.openTeachingNext();assert.deepEqual(s.calls.filter(c=>c[0]==='openCase'),[['openCase','saved-earlier-benefit']]);
  assert(s.calls.some(c=>c[0]==='goTo'&&c[1]==='scenario'),'opening goes to step 3, where Calculate is');
@@ -127,15 +127,24 @@ check('Download stays available but secondary while teaching cases remain',()=>{
   assert.equal(s.$('packet').classes.has('primary'),primary,JSON.stringify(progress));assert.equal(s.$('packet').disabled,false);
  }
 });
-check('status banner names the next case instead of inviting a download',()=>{
- const line=lines.find(l=>l.includes("'Both chart views are ready. Review them, then download the briefing packet below the charts.'"));
- const a=line.indexOf('status(typeof teachingProgress'),b=line.indexOf("below the charts.');",a)+"below the charts.');".length;assert(a>=0&&b>a);
- const expr=line.slice(a,b);
- const run=(progress,runs)=>{const s={comparison:{runs:Array(runs).fill({})},status(t){s.text=t}};if(progress)s.teachingProgress=()=>progress;vm.createContext(s);if(progress)vm.runInContext(lines.filter(l=>l.startsWith('function teachingNextStep(')).join('\n'),s);vm.runInContext(expr,s);return s.text;};
+check('status banner names the next case, and says step 5 when that page is closed',()=>{
+ const start=html.indexOf('function chartReadyMessage(){');
+ const fn=html.slice(start,html.indexOf('\n',start));
+ const run=(progress,runs,here)=>{
+  const briefing={classList:{contains:name=>here&&name==='page-current'}};
+  const s={comparison:{runs:Array(runs).fill({})},$:id=>id==='briefing'?briefing:null};
+  if(progress)s.teachingProgress=()=>progress;
+  vm.createContext(s);
+  if(progress)vm.runInContext(lines.filter(l=>l.startsWith('function teachingNextStep(')).join('\n'),s);
+  vm.runInContext(fn+'\nthis.text=chartReadyMessage()',s);
+  return s.text;
+ };
  const two={show:true,missing:[{label:'Smaller assumed benefit'}]};
- assert.equal(run(two,2),'Both chart views are ready. Next: add Smaller assumed benefit to compare both investment cases with No investment.');
- assert.equal(run({show:false},2),'Both chart views are ready. Review them, then download the briefing packet below the charts.');
- assert.match(run(null,1),/Only one case is compared, so every difference is zero: calculate a second case before downloading\./);
+ assert.equal(run(two,2,true),'Both chart views are ready. Next: add Smaller assumed benefit to compare both investment cases with No investment.');
+ assert.equal(run({show:false},2,true),'Both chart views are ready. Review them, then download the briefing packet below the charts.');
+ assert.equal(run({show:false},2,false),'Both chart views are ready in step 5.');
+ assert.match(run(null,1,true),/^Both chart views are ready\. Only one case is compared/);
+ assert.match(run(null,1,false),/^Both chart views are ready in step 5\. Only one case is compared/);
 });
 check('step 5 order: bar, summaries, policy chart, standard chart, download, collapsed wording form',()=>{
  const a=html.indexOf('<section id="briefing"'),section=html.slice(a,html.indexOf('</section>',a));

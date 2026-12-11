@@ -20,7 +20,7 @@ If the download fails, check your connection and retry. A changed or damaged fil
 
 The official example uses projection years **2024–2044**. The baseline table shows selected observations: **2024, 2026, 2029, 2034, 2039 and 2044**. Check the source and years, then select **I have checked the projection years and baseline values** and **Continue to create a scenario**.
 
-This records your review. It does not independently verify the workbook in Excel. The five workflow steps show progress, not certification. Each step is its own page. **Reset** stays in view while you scroll, returns to upload, and does not delete saved workbooks or scenarios.
+This records your review. It does not independently verify the workbook in Excel. The five workflow steps show progress, not certification. Each step is its own page. The outlined step is the page on screen. The suggestion at the top and **Next** on that page name the same step. **Return to upload** stays in view while you scroll. While a calculation is running it says it is available when the calculation finishes. Otherwise it says that saved work stays and that unsaved edits on the screen are discarded. **Undo return to upload** brings that screen back. Closing the browser asks for confirmation while those edits are still unsaved or while Undo can still restore unsaved edits.
 
 ## 3. Load, review and calculate the comparison case
 
@@ -28,11 +28,11 @@ In the blue **Try an illustrative investment** panel, under **Prepared teaching 
 
 Review its zero macro adjustments and its financing terms: **8% interest, 4-year grace and 9-year maturity**. These terms are held constant across all three prepared cases. This case is a customized no-new-investment control; it may differ from the workbook's reference baseline.
 
-Select **Save scenario**, then **Calculate and show results**. Wait for completion before moving on. Loading supplies inputs; saving preserves them; calculation produces results. None of these steps claims fresh Excel verification.
+Select **Save scenario**, then **Calculate**. Wait for completion before moving on. Loading supplies inputs; saving preserves them; calculation produces results. None of these steps claims fresh Excel verification.
 
 ## 4. Try the two complete investment cases
 
-Repeat the same steps for **2. Investment · larger assumed benefit** and **3. Investment · smaller assumed benefit**: select the case, **Load illustrative case**, review, **Save scenario**, then **Calculate and show results**. Their chart labels are **Larger assumed benefit** and **Smaller assumed benefit**. Save or discard outstanding draft edits before loading another case.
+Repeat the same steps for **2. Investment · larger assumed benefit** and **3. Investment · smaller assumed benefit**: select the case, **Load illustrative case**, review, **Save scenario**, then **Calculate**. Their chart labels are **Larger assumed benefit** and **Smaller assumed benefit**. Save or discard outstanding draft edits before loading another case.
 
 | Assumption | Larger assumed benefit | Smaller assumed benefit |
 | --- | --- | --- |
@@ -79,4 +79,4 @@ The built-in examples require no JSON downloads or imports. The optional **Share
 
 When an existing saved case is open, **Save scenario** updates it. Renaming it keeps the same case. Use **Start a new scenario** or **Duplicate this scenario** to keep a separate alternative, and give the draft a distinct workspace name and legend label before saving.
 
-A saved case with new numerical assumptions needs **Calculate and show results**. In step 4, select the current calculated cases and a comparison case, then **Compare selected scenarios**. Step 5 explains any remaining draft, calculation, review or chart-text action beside the briefing downloads. Label/explanation-only edits can retain a current calculation. **Apply to both views** or **Discard edits and keep saved text** resolves pending chart text without recalculating numerical inputs.
+A saved case with new numerical assumptions needs **Calculate**. In step 4, select the current calculated cases and a comparison case, then **Compare selected scenarios**. Step 5 explains any remaining draft, calculation, review or chart-text action beside the briefing downloads. Label/explanation-only edits can retain a current calculation. **Apply to both views** or **Discard edits and keep saved text** resolves pending chart text without recalculating numerical inputs.
