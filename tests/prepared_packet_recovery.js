@@ -29,7 +29,8 @@ function setup(){
   setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout:()=>{},Blob,
   request:async(route,data)=>{requests.push({route,data});if(s.onRequest)await s.onRequest();if(s.error)throw s.error;return {blob:async()=>blob}}
  };
-  vm.createContext(s);vm.runInContext(generations+'\n'+exp+'\n'+workflow+'\n'+invalidation+'\n'+bindings,s);
+ const mark=html.split('\n').find(line=>line.startsWith('function markOpenStep(){'));
+ vm.createContext(s);vm.runInContext(mark+'\n'+generations+'\n'+exp+'\n'+workflow+'\n'+invalidation+'\n'+bindings,s);
  function save(){let prevented=false;const a=s.$('preparedPacketSave');a.onclick({preventDefault(){prevented=true}});if(!prevented)downloads.push({url:a.href,name:a.download});return prevented;}
  return {s,blob,requests,created,revoked,downloads,timers,listeners,save};
 }
@@ -59,16 +60,24 @@ function setup(){
  }
  // When previews fail, the complete packet stays the primary action.
  const noCharts=setup();noCharts.s.chartsReady=false;noCharts.s.chartError=true;noCharts.s.updateWorkflow();assert.equal(noCharts.s.$('packet').classList.contains('primary'),true);
- // One compared case means every difference is zero; the next step says so instead of pointing at the download.
- // With one compared case the guidance, its link, the current step and the packet button all point back to step 3.
- const counted=setup();counted.s.comparison={runs:[{}]};counted.s.updateWorkflow();assert.match(counted.s.$('nextStepText').textContent,/Only one case is compared/);assert.equal(counted.s.$('step3')['aria-current'],'step');assert.equal(counted.s.$('nextStepLink').href,'#scenario');assert.equal(counted.s.$('packet').classList.contains('primary'),false);
- counted.s.comparison={runs:[{},{}]};counted.s.updateWorkflow();assert.match(counted.s.$('nextStepText').textContent,/^Review both charts/);assert.equal(counted.s.$('packet').classList.contains('primary'),true);
+ // One compared case means every difference is zero; the suggestion says so instead of pointing at the download.
+ // The suggestion link points at step 3. The outlined step is the open page, and this harness has none.
+ const counted=setup();counted.s.comparison={runs:[{}]};counted.s.updateWorkflow();assert.match(counted.s.$('nextStepText').textContent,/Only one case is compared/);assert.equal(counted.s.$('step3')['aria-current'],undefined);assert.equal(counted.s.$('nextStepLink').href,'#scenario');assert.equal(counted.s.$('packet').classList.contains('primary'),false);
+ counted.s.comparison={runs:[{},{}]};counted.s.updateWorkflow();assert.match(counted.s.$('nextStepText').textContent,/ready in step 5/);assert.equal(counted.s.$('packet').classList.contains('primary'),true);
  // In step 3 the guidance follows the draft: unsaved, then saved but not calculated.
  const drafting=setup();drafting.s.comparison=null;drafting.s.chartsReady=false;drafting.s.dirty=true;drafting.s.updateWorkflow();assert.match(drafting.s.$('nextStepText').textContent,/^Click Save scenario/);assert.equal(drafting.s.$('nextStepLink').textContent,'Go to Save and Calculate');
- drafting.s.dirty=false;drafting.s.currentRun=false;drafting.s.knownRuns=new Map([['case',{current:false}]]);drafting.s.updateWorkflow();assert.match(drafting.s.$('nextStepText').textContent,/^Click Calculate and show results/);
+ drafting.s.dirty=false;drafting.s.currentRun=false;drafting.s.knownRuns=new Map([['case',{current:false}]]);drafting.s.updateWorkflow();assert.match(drafting.s.$('nextStepText').textContent,/^Click Calculate /);
  const retry=setup();await retry.s.exportFile('zip');const url=retry.s.$('preparedPacketSave').href;retry.s.error=Error('Export service unavailable');await assert.rejects(retry.s.exportFile('zip'),/unavailable/);assert.equal(retry.s.$('preparedPacketSave').href,url);assert.equal(retry.save(),false);assert.equal(retry.created.length,1);
  const stale=setup();stale.s.onRequest=async()=>{stale.s.sourceGeneration++};await stale.s.exportFile('zip');assert.equal(stale.created.length,0);assert.equal(stale.downloads.length,0);
  const conflict=setup();await conflict.s.exportFile('zip');conflict.s.error=Error('context-conflict');await conflict.s.exportFile('zip');assert.equal(conflict.s.$('preparedPacketSave').href,undefined);assert.equal(conflict.created.length,1);
  const independent=setup();await independent.s.exportFile('zip');const retained=independent.s.$('preparedPacketSave').href;await independent.s.exportFile('json');assert.equal(independent.s.$('preparedPacketSave').href,retained);assert.equal(independent.save(),false);assert.equal(independent.timers.at(-1).ms,10000);independent.timers.at(-1).fn();assert.deepEqual(independent.revoked,[independent.created[1].url]);
+ const aligned=setup();
+ const nav={textContent:'',href:'',dataset:{},setAttribute(name,value){this[name]=value;}};
+ aligned.s.document.querySelector=sel=>sel==='main > section.page-current .page-nav a'?nav:null;
+ aligned.s.$('briefing').classList.add('page-current');
+ aligned.s.comparison=null;aligned.s.chartsReady=false;aligned.s.dirty=true;aligned.s.updateWorkflow();
+ assert.equal(nav.href,aligned.s.$('nextStepLink').href);
+ assert.equal(nav.textContent,aligned.s.$('nextStepLink').textContent);
+ assert.equal(nav.href,'#scenario');
  console.log('PASS prepared packet recovery: exact returned bytes, caller reuse without another request, one retained URL, 10 invalidations, busy/stale/refusal/page-close cleanup and unchanged individual-download expiry. Neutral DOM/HTTP tests only; no physical browser download, live, Windows or numerical acceptance.');
 })().catch(error=>{console.error(error);process.exitCode=1});
