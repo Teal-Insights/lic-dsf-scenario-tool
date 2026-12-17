@@ -16,9 +16,9 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     env:
-      # Exact reviewed site ZIP with responsive layout correction. Changing this pin requires new asset/source review.
-      REVIEWED_SHA256: 249f85344d12d49be03d1cf29ae5535a7ee75e3d7f302253b11dee489e57cccb
-      ASSET_URL: https://github.com/Teal-Insights/lic-dsf-scenario-tool/releases/download/docs-2026-10-25/LIC-DSF-documentation-2026-10-25.zip
+      # Exact reviewed site ZIP with updated ownership and commissioning notices. Changing this pin requires new asset/source review.
+      REVIEWED_SHA256: 55227c362476a111d67c7c6c1a8041a4eb2419752859f7d3d858fe425a2988cd
+      ASSET_URL: https://github.com/Teal-Insights/lic-dsf-scenario-tool/releases/download/docs-2026-12-09-terms/LIC-DSF-documentation-2026-12-09-terms.zip
     steps:
       - name: Require final reviewed binding
         shell: bash
