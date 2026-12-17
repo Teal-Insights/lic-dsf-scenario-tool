@@ -2,6 +2,8 @@
 
 Explore how alternative macroeconomic and financing assumptions change debt indicators in a supported World Bank LIC-DSF workbook. Save separate scenarios and their explanations, compare the results and export a briefing with charts and underlying data.
 
+A SovTech tool, built by Teal Insights and commissioned by NatureFinance.
+
 **Early-stage alpha, developed iteratively.** We welcome co-design with ministries of finance, international financial institutions and other stakeholders. This is not an official IMF or World Bank product. A successful calculation is not independent fresh Excel verification. Results stay labelled pending that check. [Verification](docs/verification.md) records a scoped Excel comparison for the official illustrative No investment and Larger assumed benefit cases; other workbooks and outputs remain outside that receipt.
 
 ## Start here
@@ -68,7 +70,7 @@ Maintainers can use the [unsigned Windows launcher build](docs/windows-bootstrap
 
 ## Ownership and feedback
 
-Copyright 2026 Teal Insights. Application code is open source under the [MIT license](LICENSE). [Third-party notices](THIRD_PARTY.md) distinguish dependency, font and workbook rights. No stakeholder endorsement is implied.
+Copyright 2026 NatureFinance. Application code is open source under the [MIT license](LICENSE). [Third-party notices](THIRD_PARTY.md) distinguish dependency, font and workbook rights. No stakeholder endorsement is implied.
 
 [Help shape the next version](docs/feedback.md), or email [lte@tealinsights.com](mailto:lte@tealinsights.com). Describe what you tried and what would improve your work. Please leave confidential workbooks, analytical data, credentials and private logs out of feedback. Support is best-effort, without a guaranteed response time.
 
