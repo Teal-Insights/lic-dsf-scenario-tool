@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = Path(__file__).resolve().parent / "wheels"
 LIBRARY = (
     "lic-dsf-2025-08-12 @ git+https://github.com/Teal-Insights/"
-    "lic-dsf-2025-08-12@05d7f03862348df18d2b45a5d4a86152836edda4"
+    "lic-dsf-2025-08-12@b69de184562b7b19317b988e6ddcd7d2dbf78893"
 )
-LIBRARY_COMMIT = "05d7f03862348df18d2b45a5d4a86152836edda4"
+LIBRARY_COMMIT = "b69de184562b7b19317b988e6ddcd7d2dbf78893"
 PYODIDE_INDEX = "/pyodide/v314.0.7/full/"
 PROVENANCE = {
     "url": "https://github.com/Teal-Insights/lic-dsf-2025-08-12",

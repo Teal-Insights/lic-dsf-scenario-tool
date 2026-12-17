@@ -1,6 +1,6 @@
 """Official template with the projection axis moved from 2024 to 2025.
 
-The generated library bakes the template calendar into its formulas. This
+The pinned library evaluates dynamic year axes from Input 1 - Basics C18. This
 case checks that calculated chart samples still match the official workbook
 at the same projection offset. The tolerance stays 1e-6. The official
 workbook is downloaded for the test and is not committed.
@@ -15,7 +15,7 @@ from openpyxl import load_workbook
 
 from lic_dsf.compare import ATOL, compare_one
 from lic_dsf.engine import calculate
-from lic_dsf.ida21 import METRICS, cell
+from lic_dsf.ida21 import METRICS, PUBLIC, cell
 from lic_dsf.official_example import download_official_example
 from lic_dsf.workbook_cells import apply_number_cells, refresh_cached_numbers
 from lic_dsf.workbooks import IntakeError, inspect_workbook
@@ -50,16 +50,12 @@ def _sheet_address(address):
 
 
 def _year_header_edits(source, shift):
-    """Move every cached year header the loader and intake read, by one shift."""
-    from lic_dsf_2025_08_12 import data
-
+    """Move every cached year header checked by workbook intake, by one shift."""
     book = load_workbook(source, read_only=True, data_only=True, keep_links=False)
     edits = {}
     try:
         seen = set()
-        addresses = []
-        for axes in data.LABEL_CELLS.values():
-            addresses.extend(axes.get("TIME_PERIOD", ()))
+        addresses = [f"'{PUBLIC}'!{cell(5 + offset, 7)}" for offset in range(21)]
         for _metric, _title, _units, sheet, _base, _custom, col, header in METRICS:
             for offset in range(21):
                 addresses.append(f"'{sheet}'!{cell(col + offset, header)}")

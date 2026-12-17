@@ -12,7 +12,6 @@ import tempfile
 import threading
 from datetime import datetime, timezone
 
-from .baked_rows import workbook_rows
 from .contracts import CONTRACT_VERSION
 from .ida21 import PUBLIC, EXTERNAL, DELTA_ROWS, TERMS, METRICS, OFFSETS, probes, cell
 from .compare import compare_one
@@ -22,7 +21,7 @@ from .scenarios import normalize_scenario
 
 LIBRARY_DISTRIBUTION = "lic-dsf-2025-08-12"
 ENGINE_VERSION = "0.1.0"
-ENGINE_REVISION = "05d7f03862348df18d2b45a5d4a86152836edda4"
+ENGINE_REVISION = "b69de184562b7b19317b988e6ddcd7d2dbf78893"
 _A2 = "A2. Alternative Scenario :[Customize, enter title]"
 # attribute, scenario key for the reference baseline, attribute, scenario key for customized
 _SERIES = {
@@ -163,18 +162,16 @@ def _calculate(path, scenario=None, expected_sha256=None):
             _CACHE[key] = model
             while len(_CACHE) > 2:
                 del _CACHE[next(iter(_CACHE))]
-        from .projection_axis import projection_axis
         scenario_model = None
         try:
             if definition is not None:
                 scenario_path = _scenario_workbook(path, definition)
                 scenario_model = load_model(scenario_path)
-            with workbook_rows(path), projection_axis(info['first_projection_year']):
-                supplied = _sample(model, info['first_projection_year'])
-                if scenario_model is not None:
-                    computed = _sample(scenario_model, info['first_projection_year'])
-                else:
-                    computed = dict(supplied)
+            supplied = _sample(model, info['first_projection_year'])
+            if scenario_model is not None:
+                computed = _sample(scenario_model, info['first_projection_year'])
+            else:
+                computed = dict(supplied)
         finally:
             if scenario_path is not None:
                 Path(scenario_path).unlink(missing_ok=True)
