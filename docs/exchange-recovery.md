@@ -24,7 +24,7 @@ Comparison exports use `lic-dsf-comparison-v3` and cannot be imported. To reuse 
 4. The recipient first loads the exact original workbook and checks its baseline. Matching names or years is insufficient: the full SHA-256 fingerprint must match. A workbook saved again by a spreadsheet application has different bytes and must not be substituted.
 5. Save or deliberately discard existing scenario, journal and chart-text drafts before importing. Choose the downloaded JSON under **Scenario file (.json)** and select **Import scenario file**.
 6. Review the new **unsaved** draft, including every changed input, its units, all years, financing terms and shared explanations. The shared label initially fills both the workspace name and the chart label. If that chart label already exists in this workbook, give the imported case a distinct label before saving.
-7. Select **Save scenario**, then **Calculate and show results**. Existing saved cases remain intact. Import does not bring a result or verified status into the workspace; inspect the new calculation’s evidence before comparing or exporting it.
+7. Select **Save scenario**, then **Calculate**. Existing saved cases remain intact. Import does not bring a result or verified status into the workspace; inspect the new calculation’s evidence before comparing or exporting it.
 
 Files are limited to 131,072 bytes (128 KiB). The app rejects malformed JSON, unsupported versions or fields, another workbook or year mapping, incomplete/nonfinite input paths and invalid financing or shared text. Use the [scenario-file contract](data-contract.md#scenario-files) when preparing files outside the app. Do not change the fingerprint to bypass a refusal.
 
