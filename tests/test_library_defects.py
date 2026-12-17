@@ -2,9 +2,12 @@
 
 These checks state the correct behavior. Do not weaken them, skip them, or
 retarget a shifted projection year at the 2024 snapshot. On
-lic-dsf-2025-08-12 05d7f0386234, a negative growth delta is accepted, a
-projection year is read from cached formula headers, and financing terms
-typed over Customized Scenario-External C21, C23 and C24 are imported.
+lic-dsf-2025-08-12 b69de184562b, a negative growth delta is accepted, a
+projection year is evaluated dynamically from Input 1 - Basics C18, duplicate
+Input 4 IDA instrument labels evaluate natively, financing terms typed over
+Customized Scenario-External C21, C23 and C24 are imported, empty-string cells
+on numeric Classification inputs coerce to None, and CPIA/Classification/
+remittance/GDP lookup rows are native Model inputs.
 
 The workbook is the public library test fixture. It is downloaded when it is
 not already available. It is not committed here.
@@ -21,7 +24,7 @@ from lic_dsf.compare import ATOL, compare_one
 from lic_dsf.ida21 import PUBLIC, EXTERNAL, cell
 from lic_dsf.workbook_cells import apply_number_cells, refresh_cached_numbers
 
-PIN = "05d7f03862348df18d2b45a5d4a86152836edda4"
+PIN = "b69de184562b7b19317b988e6ddcd7d2dbf78893"
 FIXTURE_URL = (
     "https://github.com/Teal-Insights/lic-dsf-2025-08-12/raw/"
     f"{PIN}/tests/fixtures/workbook.xlsm"
@@ -57,29 +60,14 @@ def _formula(path, sheet, address):
         book.close()
 
 
-def _sheet_address(address):
-    if address.startswith("'"):
-        sheet, coord = address[1:].split("'!")
-        return sheet.replace("''", "'"), coord
-    sheet, coord = address.split("!")
-    return sheet, coord
-
-
 def _shifted_year_headers(source, shift):
-    """Move every cached year header the loader reads, by the same amount."""
-    from lic_dsf_2025_08_12 import data
-
+    """Move the customized-scenario cached year headers by `shift`."""
     book = load_workbook(source, read_only=True, data_only=True, keep_links=False)
     edits = {}
     try:
-        seen = set()
-        for axes in data.LABEL_CELLS.values():
-            for address in axes.get("TIME_PERIOD", ()):
-                if address in seen:
-                    continue
-                seen.add(address)
-                sheet, coord = _sheet_address(address)
-                edits.setdefault(sheet, {})[coord] = int(book[sheet][coord].value) + shift
+        for offset in range(21):
+            coord = cell(5 + offset, 7)
+            edits.setdefault(PUBLIC, {})[coord] = int(book[PUBLIC][coord].value) + shift
     finally:
         book.close()
     return edits
@@ -176,6 +164,81 @@ class LibraryDefects(unittest.TestCase):
             actual = model.customized_public_delta.sel(INDICATOR=GROWTH, TIME_PERIOD=2024)
             ok, reason = compare_one(-1, actual)
             self.assertTrue(ok, f"expected -1 at 2024, got {actual!r} ({reason})")
+
+    def test_changed_current_year_does_not_depend_on_cached_headers(self):
+        """Input 1 - Basics C18 moves the year axis without refreshing header caches."""
+        self.assertEqual(ATOL, 1e-6)
+        source = _workbook()
+        growth = {cell(5 + offset, 20): 0 for offset in range(21)}
+        growth["E20"] = 1.25
+        with tempfile.TemporaryDirectory() as root:
+            dest = Path(root) / "c18-only.xlsm"
+            apply_number_cells(
+                source,
+                dest,
+                {"Input 1 - Basics": {"C17": SHIFTED_YEAR, "C18": SHIFTED_YEAR}, PUBLIC: growth},
+            )
+            self.assertEqual(float(_cached(dest, PUBLIC, "E7")), 2024.0)
+            from lic_dsf_2025_08_12 import Model
+            model = Model.from_workbook(dest)
+            actual = model.customized_public_delta.sel(INDICATOR=GROWTH, TIME_PERIOD=SHIFTED_YEAR)
+            ok, reason = compare_one(1.25, actual)
+            self.assertTrue(ok, f"expected 1.25 at {SHIFTED_YEAR}, got {actual!r} ({reason})")
+
+    def test_duplicate_input4_instrument_labels_evaluate_natively(self):
+        """Repeated Input 4 IDA instrument labels evaluate without any workaround."""
+        from lic_dsf_2025_08_12 import Model, data
+
+        names = data.INPUT4_INSTRUMENT_NAMES_DEFAULT
+        dup = names.with_records(
+            (coord, "IDA - blend" if coord in (("IDA - regular",), ("IDA - 50Y loans",)) else value)
+            for coord, value in names.items()
+        )
+        model = Model.stage_from_defaults().from_defaults(input4_instrument_names=dup)
+        service = model.ext_debt_old_mlt_debt_service
+        self.assertGreater(len(service.domain), 0)
+        pv_gdp = model.chart_output_pv_debt_gdp_ratio.sel(SCENARIO="Baseline", TIME_PERIOD=2024)
+        self.assertIsInstance(pv_gdp, (int, float))
+
+    def test_empty_string_on_numeric_classification_input_coerces_to_none(self):
+        """Literal empty-string cells on numeric Classification inputs coerce to None."""
+        from lic_dsf_2025_08_12 import Model, data
+
+        rem = data.CLASSIFICATION_REMITTANCES_REPORTED_VALUES_DEFAULT
+        rem_with_empty = rem.with_records(
+            (coord, "" if coord == (2029,) else value)
+            for coord, value in rem.items()
+        )
+        model = Model.stage_from_defaults().from_defaults(
+            classification_remittances_reported_values=rem_with_empty,
+        )
+        self.assertIsNone(model.classification_remittances_reported_values[(2029,)])
+        self.assertIn(model.external_dsa_risk_rating_signal, ("Low", "Moderate", "High", "In debt distress"))
+
+    def test_non_template_country_lookup_inputs_evaluate_natively(self):
+        """CPIA, Classification, remittance, and GDP rows evaluate as native Model inputs."""
+        from lic_dsf_2025_08_12 import Model, data
+
+        chosen_name = None
+        chosen_code = None
+        for coord, name in data.COUNTRY_INFORMATION_NAME.items():
+            if name and name != data.COUNTRY_DEFAULT:
+                chosen_name = name
+                chosen_code = int(data.COUNTRY_INFORMATION_IFS_CODE[coord])
+                break
+        self.assertIsNotNone(chosen_name)
+        model = Model.stage_from_defaults().from_defaults(
+            country=chosen_name,
+            classification_ifs_code=chosen_code,
+            cpia_ifs_code=chosen_code,
+            data_rem_ifs_code=chosen_code,
+            data_gdpusd_country_code=chosen_code,
+            data_gdpusd_ifs_code=chosen_code,
+        )
+        self.assertEqual(model.imported_country_code, chosen_code)
+        self.assertNotEqual(model.external_dsa_risk_rating_signal, "#N/A")
+        self.assertNotEqual(model.overall_risk_rating_signal, "#N/A")
+        self.assertNotEqual(model.external_pv_debt_to_gdp_mx_shock, "#N/A")
 
 
 if __name__ == "__main__":
