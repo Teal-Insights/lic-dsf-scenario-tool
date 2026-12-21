@@ -10,7 +10,6 @@ requires-python = ">=3.13"
 license = {file = "LICENSE"}
 dependencies = [
   "lic-dsf-2025-08-12 @ git+https://github.com/Teal-Insights/lic-dsf-2025-08-12@b69de184562b7b19317b988e6ddcd7d2dbf78893",
-  "openpyxl==3.1.5",
   "numpy==2.4.6",
   "PyYAML==6.0.3",
   "matplotlib==3.11.1",

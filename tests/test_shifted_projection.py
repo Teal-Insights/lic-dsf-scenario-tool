@@ -11,7 +11,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from openpyxl import load_workbook
+from fastpyxl import load_workbook
 
 from lic_dsf.compare import ATOL, compare_one
 from lic_dsf.engine import calculate

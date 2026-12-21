@@ -387,3 +387,17 @@ On 16 December 2026 on CPython 3.13.5 (Windows AMD64):
 - `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
 
 The calculation identity changes (`engine_revision` `b69de184562b7b19317b988e6ddcd7d2dbf78893`, `core_sha256` `26ffda4be8a042148383fcca7dbe801ea5a2b48722c6fe4d6a5e01ad1b490e93`), invalidating earlier saved current-run matches. The regression fixture, locked tolerance `1e-6`, `exact_excel: pending` label, and the 9 November Excel receipt scope are unchanged. The public in-browser application was not republished by this source change.
+
+## 21 December 2026: replace openpyxl with fastpyxl
+
+`openpyxl==3.1.5` is removed as a dependency, and all workbook reading, writing, and briefing-pack styling now uses the pinned `fastpyxl==1.1.0` package already required by `lic-dsf-2025-08-12` (retaining `et-xmlfile==2.0.0` as `fastpyxl`'s dependency). This updates `pyproject.toml`, `uv.lock`, `poc/browser/build_wheels.py`, `src/lic_dsf/app.py`, `src/lic_dsf/briefing_pack.py`, `src/lic_dsf/engine.py`, `src/lic_dsf/workbooks.py`, `THIRD_PARTY.md`, `docs/it-review.md`, `docs/verification.md`, and the test modules that previously imported or patched `openpyxl`, and adds `tests/test_no_openpyxl.py` to keep `openpyxl` out of source imports and declared dependencies.
+
+`engine_identity()` now records versions for `lic-dsf-2025-08-12`, `fastpyxl`, `numpy`, and `PyYAML` (dropping `openpyxl`). Because both the recorded version map and application source hashes change (`engine_revision` `b69de184562b7b19317b988e6ddcd7d2dbf78893`, `core_sha256` `629c5a1ff8ae955e2d4412948d2cbb4f9e4c68d51a3d3efe0d9697693e2f932e`), saved current-run matches from earlier identities are no longer current.
+
+On 21 December 2026 on CPython 3.13.5 (Windows AMD64), with `openpyxl` uninstalled from `.venv` and `uv pip check` reporting all 17 installed packages compatible:
+
+- `scripts/verify_official_example.py` passed both control and lower-growth regression cases against the unchanged `tests/fixtures/official-example-regression.json` (606 checked leaves each, tolerance `1e-6`, `computed_unverified`, 76 of 76 saved-cache probes matched; fresh Excel verification not performed).
+- `tests/test_no_openpyxl.py`, `tests/test_no_excel_grapher.py`, `tests/test_briefing_pack.py`, `tests/test_context_api.py`, `tests/test_workbook_cells.py`, `tests/test_library_defects.py` (8 of 8), `tests/test_shifted_projection.py`, `tests/test_browser_session.py`, `tests/test_context_store.py`, `tests/test_rationale.py`, `tests/test_store.py`, and the remaining component suites (aside from the pre-existing `test_worker_encoding` parent-PID environment check and the documented `data_REM_FINAL!R1` failure in `tests/test_shifted_projection_probes.py` on the older 16 November converter workbook) passed.
+- `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
+
+The pinned calculation library revision (`b69de184562b7b19317b988e6ddcd7d2dbf78893`), official-example regression fixture, locked absolute tolerance `1e-6`, `exact_excel: pending` label, and scoped 9 November 2026 Excel receipt are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.

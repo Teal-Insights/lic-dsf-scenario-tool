@@ -80,9 +80,9 @@ def tables(comparison):
 
 
 def workbook_bytes(table_map, comparison=None):
-    from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Font, PatternFill
-    from openpyxl.utils import get_column_letter
+    from fastpyxl import Workbook
+    from fastpyxl.styles import Alignment, Font, PatternFill
+    from fastpyxl.utils import get_column_letter
     wb = Workbook()
     orientation = comparison_orientation(comparison_summary(comparison)) if comparison is not None else [('Source and comparison', 'See the scenario, comparator, workbook fingerprint and input disclosure columns in Results for this table export.')]
     illustrative = comparison is not None and is_illustrative(comparison_summary(comparison))

@@ -2,7 +2,7 @@ import copy, csv, io, json, unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 from hashlib import sha256
-from openpyxl import load_workbook
+from fastpyxl import load_workbook
 from test_charts import fixture
 from lic_dsf.app import shareable
 from lic_dsf.briefing_pack import tables, workbook_bytes, render_pack, _csv

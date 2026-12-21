@@ -18,7 +18,7 @@ import tempfile
 import urllib.request
 import unittest
 
-from openpyxl import load_workbook
+from fastpyxl import load_workbook
 
 from lic_dsf.compare import ATOL, compare_one
 from lic_dsf.ida21 import PUBLIC, EXTERNAL, cell

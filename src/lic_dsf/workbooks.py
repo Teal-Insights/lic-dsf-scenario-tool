@@ -109,7 +109,7 @@ class _Grid:
     def cell(self, row, column):
         return self.cells.get((row, column), SimpleNamespace(value=None, data_type='n', coordinate=cell(column, row)))
     def __getitem__(self, address):
-        from openpyxl.utils.cell import coordinate_to_tuple
+        from fastpyxl.utils.cell import coordinate_to_tuple
         return self.cell(*coordinate_to_tuple(address))
 
 
@@ -126,7 +126,7 @@ class _Book:
 
 def inspect_workbook(path):
     """Return serializable structural facts; no engine or Excel is invoked."""
-    import openpyxl
+    import fastpyxl
     path = Path(path)
     package = check_archive(path)
     original_hash = file_hash(path)
@@ -136,8 +136,8 @@ def inspect_workbook(path):
     if package['external_links_present']:
         warnings.append('external_links_present_not_refreshed')
     try:
-        formulas = openpyxl.load_workbook(path, read_only=True, data_only=False, keep_links=False)
-        cached = openpyxl.load_workbook(path, read_only=True, data_only=True, keep_links=False)
+        formulas = fastpyxl.load_workbook(path, read_only=True, data_only=False, keep_links=False)
+        cached = fastpyxl.load_workbook(path, read_only=True, data_only=True, keep_links=False)
     except Exception as exc:
         raise IntakeError('workbook_parse_failed') from exc
     needed = {PUBLIC, EXTERNAL, 'Input 1 - Basics', 'Macro-Debt_Data', 'CI Summary'} | {p['sheet'] for p in probes()}

@@ -139,8 +139,8 @@ class Workspace:
         if info["workbook_sha256"] != sha:
             raise ValueError("The local workbook changed. Upload the original again.")
         from .ida21 import METRICS, OFFSETS, cell
-        import openpyxl
-        workbook = openpyxl.load_workbook(self.path(sha), read_only=True, data_only=True, keep_links=False)
+        import fastpyxl
+        workbook = fastpyxl.load_workbook(self.path(sha), read_only=True, data_only=True, keep_links=False)
         try:
             preview = [{"metric": metric, "year": info["first_projection_year"] + offset,
                         "units": units, "reference_baseline": workbook[sheet][cell(col + offset, base)].value}

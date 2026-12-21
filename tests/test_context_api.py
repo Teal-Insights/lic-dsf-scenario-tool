@@ -178,7 +178,7 @@ class ContextApiTests(unittest.TestCase):
              patch.object(app, "imported_scenario", return_value={}), \
              patch.object(app, "zero_scenario", return_value={}), \
              patch("lic_dsf.ida21.METRICS", []), \
-             patch("openpyxl.load_workbook", return_value=fake_book):
+             patch("fastpyxl.load_workbook", return_value=fake_book):
             self.assertIsNone(self.workspace.context(self.sha)["chart_context"]["label"])
             saved = self.workspace.store.seed_chart_context(self.sha, "Deliberate label")
             self.assertEqual(self.workspace.context(self.sha)["chart_context"], saved)

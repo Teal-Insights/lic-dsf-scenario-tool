@@ -47,7 +47,7 @@ def digest(value):
 
 
 def engine_identity():
-    versions = {name: version(name) for name in (LIBRARY_DISTRIBUTION, 'fastpyxl', 'numpy', 'openpyxl', 'PyYAML')}
+    versions = {name: version(name) for name in (LIBRARY_DISTRIBUTION, 'fastpyxl', 'numpy', 'PyYAML')}
     if versions[LIBRARY_DISTRIBUTION] != ENGINE_VERSION:
         raise IntakeError('unsupported_engine_version')
     direct = distribution(LIBRARY_DISTRIBUTION).read_text('direct_url.json')
@@ -147,8 +147,8 @@ def _calculate(path, scenario=None, expected_sha256=None):
         raise IntakeError('workbook_identity_changed')
     definition = None if scenario is None else normalize_scenario(scenario, info['input_years'])
     identity = engine_identity()
-    import openpyxl
-    cached = openpyxl.load_workbook(path, read_only=True, data_only=True, keep_links=False)
+    import fastpyxl
+    cached = fastpyxl.load_workbook(path, read_only=True, data_only=True, keep_links=False)
     try:
         expected = {p['id']: cached[p['sheet']][p['cell']].value for p in probes()}
     finally:

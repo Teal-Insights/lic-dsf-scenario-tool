@@ -4,14 +4,14 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from openpyxl import Workbook, load_workbook
+from fastpyxl import Workbook, load_workbook
 
 from lic_dsf.workbooks import IntakeError, file_hash
 from lic_dsf.workbook_cells import apply_number_cells, refresh_cached_numbers
 
 
 def _store_cached_value(path, old, new):
-    """Put a cached result into the sheet XML openpyxl left empty."""
+    """Put a cached result into the sheet XML fastpyxl left empty."""
     path = Path(path)
     with zipfile.ZipFile(path) as book:
         members = {info.filename: book.read(info.filename) for info in book.infolist()}
