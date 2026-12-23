@@ -401,3 +401,17 @@ On 21 December 2026 on CPython 3.13.5 (Windows AMD64), with `openpyxl` uninstall
 - `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
 
 The pinned calculation library revision (`b69de184562b7b19317b988e6ddcd7d2dbf78893`), official-example regression fixture, locked absolute tolerance `1e-6`, `exact_excel: pending` label, and scoped 9 November 2026 Excel receipt are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.
+
+### 22 December 2026: pin fastpyxl 1.1.1 for openpyxl copyright notice
+
+Because `fastpyxl` is an MIT-licensed fork of `openpyxl` and `fastpyxl` 1.1.0 omitted `openpyxl`'s original copyright line in its bundled `LICENCE.rst`, the dependency pin is updated from `fastpyxl==1.1.0` to `fastpyxl==1.1.1` in `pyproject.toml`, `uv.lock`, and `poc/browser/build_wheels.py`. The `fastpyxl` 1.1.1 wheel (`fastpyxl-1.1.1-py3-none-any.whl`, SHA-256 `d37fca457ec6ca5f188ad763d85106758633c9337bdab52d92c5d739f5988775`) restores `Copyright (c) 2010 openpyxl` alongside `Copyright (c) 2024-2026 Promptly Technologies LLC` in `fastpyxl-1.1.1.dist-info/licenses/LICENCE.rst`. `THIRD_PARTY.md` records the `openpyxl` fork and notice restoration, `docs/it-review.md` reflects the 1.1.1 pin, and `tests/test_no_openpyxl.py` adds `test_fastpyxl_retains_openpyxl_copyright_notice` to check installed `fastpyxl` license metadata.
+
+`engine_identity()` now records `fastpyxl` `1.1.1` (`engine_revision` `b69de184562b7b19317b988e6ddcd7d2dbf78893`, `core_sha256` unchanged at `629c5a1ff8ae955e2d4412948d2cbb4f9e4c68d51a3d3efe0d9697693e2f932e`). Because the recorded dependency version map changes, saved current-run matches from `fastpyxl` `1.1.0` are no longer current.
+
+On 22 December 2026 on CPython 3.13.5 (Windows AMD64), after reinstalling `lic-dsf-scenario-tool` with `fastpyxl==1.1.1` and confirming `uv pip check` reports all 17 installed packages compatible:
+
+- `scripts/verify_official_example.py` passed both control and lower-growth regression cases against the unchanged `tests/fixtures/official-example-regression.json` (606 checked leaves each, tolerance `1e-6`, `computed_unverified`, 76 of 76 saved-cache probes matched; fresh Excel verification not performed).
+- `tests/test_no_openpyxl.py` (3 of 3, including the `openpyxl` copyright-notice check), `tests/test_library_defects.py` (8 of 8), `tests/test_shifted_projection.py`, `tests/test_briefing_pack.py`, `tests/test_context_api.py`, `tests/test_workbook_cells.py`, and the remaining component suites (aside from sandbox-restricted `os.link` hardlink checks, the local Windows `.venv` parent-PID failure in `test_worker_encoding`, and the documented `data_REM_FINAL!R1` failure in `tests/test_shifted_projection_probes.py` on the older 16 November converter workbook) passed.
+- `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
+
+The pinned calculation library revision, official-example regression fixture, locked absolute tolerance `1e-6`, `exact_excel: pending` label, and scoped 9 November 2026 Excel receipt are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.

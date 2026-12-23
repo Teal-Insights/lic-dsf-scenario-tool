@@ -65,7 +65,7 @@ def build() -> list[str]:
         existing.unlink()
     _wheel(str(ROOT))
     _wheel(LIBRARY)
-    _wheel("fastpyxl==1.1.0", "et-xmlfile==2.0.0")
+    _wheel("fastpyxl==1.1.1", "et-xmlfile==2.0.0")
     library = next(DEST.glob("lic_dsf_2025_08_12-*.whl"))
     _inject_provenance(library)
     names = sorted(path.name for path in DEST.glob("*.whl"))

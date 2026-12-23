@@ -5,6 +5,7 @@ All workbook reading, writing, and styling uses ``fastpyxl``. Importing
 failed.
 """
 import ast
+import importlib.metadata
 import tomllib
 import unittest
 from pathlib import Path
@@ -66,6 +67,16 @@ class NoOpenpyxl(unittest.TestCase):
 
     def test_project_does_not_depend_on_openpyxl(self):
         self.assertEqual(_declared_dependencies(), [])
+
+    def test_fastpyxl_retains_openpyxl_copyright_notice(self):
+        dist = importlib.metadata.distribution("fastpyxl")
+        license_files = [
+            f for f in (dist.files or ())
+            if ".dist-info" in f.parts[0] and "licen" in f.name.lower()
+        ]
+        self.assertTrue(license_files, "fastpyxl distribution metadata must include a license file")
+        combined = "\n".join(f.read_text(encoding="utf-8") for f in license_files)
+        self.assertIn("Copyright (c) 2010 openpyxl", combined)
 
 
 if __name__ == "__main__":
