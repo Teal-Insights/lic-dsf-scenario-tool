@@ -91,14 +91,14 @@ wheels = [
 
 [[package]]
 name = "fastpyxl"
-version = "1.1.0"
+version = "1.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "et-xmlfile" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/fd/f0bab804f25c7b9d7908fb6bc9752638e0c721a3cc3f0c9096d1a137f614/fastpyxl-1.1.0.tar.gz", hash = "sha256:34ee0ced98eb8aefb7a444d91b75c88cde4d93c11767caa6725053cd808aa169", size = 219436, upload-time = "2026-08-17T18:59:06.528Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/26/e5/ec84c6d8470c2d73259ed5092fff5c6586984a5a7005f1de14d03df1a26b/fastpyxl-1.1.1.tar.gz", hash = "sha256:ba66636069028e9db4cae6854b2e2921f5087f39458683ab72b7c4425bf71227", size = 219543, upload-time = "2026-12-22T19:13:36.982Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/ae/1bb37a4e7b8297e8c238d682d3911b83dd2b774dc7e6950d7b17f0f51453/fastpyxl-1.1.0-py3-none-any.whl", hash = "sha256:e0034950e827b52ef91abe56c83e781d44daa3a4aadb41d19bb0f5d627f7be17", size = 293569, upload-time = "2026-08-17T18:59:05.054Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/17/5cc99dd52c9cdb47775d1462a2a0c1ef35f6eeee9c943c48d278b53c39a3/fastpyxl-1.1.1-py3-none-any.whl", hash = "sha256:d37fca457ec6ca5f188ad763d85106758633c9337bdab52d92c5d739f5988775", size = 293950, upload-time = "2026-12-22T19:13:35.466Z" },
 ]
 
 [[package]]
@@ -265,17 +265,15 @@ dependencies = [
     { name = "lic-dsf-2025-08-12" },
     { name = "matplotlib" },
     { name = "numpy" },
-    { name = "openpyxl" },
     { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "fastpyxl", specifier = "==1.1.0" },
+    { name = "fastpyxl", specifier = "==1.1.1" },
     { name = "lic-dsf-2025-08-12", git = "https://github.com/Teal-Insights/lic-dsf-2025-08-12?rev=b69de184562b7b19317b988e6ddcd7d2dbf78893" },
     { name = "matplotlib", specifier = "==3.11.1" },
     { name = "numpy", specifier = "==2.4.6" },
-    { name = "openpyxl", specifier = "==3.1.5" },
     { name = "pyyaml", specifier = "==6.0.3" },
 ]
 
@@ -374,18 +372,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/9c/50/0753655aa844c99cd9e018aacf76f130f1bd81d881bb74bc0aef5d73a8ba/numpy-2.4.6-cp314-cp314t-win32.whl", hash = "sha256:260a5d70215b61ab4fadf5c7baacd64821842975eea312125ed3c39a6391b063", size = 6156982, upload-time = "2026-05-18T23:36:40.817Z" },
     { url = "https://files.pythonhosted.org/packages/b2/d4/7c67becf668f973cb490cec3e98dfd799d866f9c989a54d355672cfa0db6/numpy-2.4.6-cp314-cp314t-win_amd64.whl", hash = "sha256:81a1cca95ed5bb92aa8b10dd2cdc9a0d3853a50fad926c28b5d7e8ea54389627", size = 12638908, upload-time = "2026-05-18T23:36:43.996Z" },
     { url = "https://files.pythonhosted.org/packages/43/bb/e1c71a4295b1b1d1393d50dbb4f2a36283c6859d9d3892e84f00ec5a91d5/numpy-2.4.6-cp314-cp314t-win_arm64.whl", hash = "sha256:0c9136e14ed34a9e343a31c533d78a9813a69a3148332bce5e9821cb2f996e66", size = 10565867, upload-time = "2026-05-18T23:36:47.114Z" },
-]
-
-[[package]]
-name = "openpyxl"
-version = "3.1.5"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "et-xmlfile" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/3d/f9/88d94a75de065ea32619465d2f77b29a0469500e99012523b91cc4141cd1/openpyxl-3.1.5.tar.gz", hash = "sha256:cf0e3cf56142039133628b5acffe8ef0c12bc902d2aadd3e0fe5878dc08d1050", size = 186464, upload-time = "2024-06-28T14:03:44.161Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl", hash = "sha256:5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2", size = 250910, upload-time = "2024-06-28T14:03:41.161Z" },
 ]
 
 [[package]]
