@@ -68,15 +68,31 @@ python -m unittest tests.test_shifted_projection -v
 test_projection_year_2025_matches_official_offset ... ok
 ```
 
-`tests/test_shifted_projection_probes.py` compares all 76 probes with an Excel-recalculated workbook. The workbook is not in the repository. `DSF_SHIFTED_WORKBOOK` selects the file when the comparison should run against a specific workbook. Otherwise the test uses a local copy, or downloads `PUBLIC_REPRO_DRIVE_LINK`. With neither a workbook nor that link, the check is skipped. On 17 November 2026 (on `05d7f03`) and on 14 December 2026 (on `b26e2b6` with the temporary `INSTRUMENT` disambiguation), the public converter output matched every probe at `1e-6` (largest absolute difference `1.1368683772161603e-13`). On 15 December 2026 (on `64b8e5b`, without workarounds), this test failed during `Model.from_workbook` on `Classification!CL18` (`""`). On 16 December 2026 (on `b69de18`, with `baked_rows.py` removed), the `Classification!CL18` failure is resolved, and this test now fails during Stage-1 `Model.from_workbook` validation at `data_REM_FINAL!R1` (`ValueError: data_rem_year_headers(2029,) has type str; between requires int`) because that older 16 November converter workbook has only 10 year columns (`2013`–`2022`) on `data_REM_FINAL` and places `'Source'` in `R1` where the 2025-08-12 IDA21 template has an 11th year column (`2029`). That check stays failed rather than adding a workaround. When `data_rem_year_headers` and `data_rem_by_year` are supplied cleanly for that workbook's 10 remittance years plus an empty 11th slot, all 76 probes match Excel within `1e-6` (largest absolute difference `1.1368683772161603e-13`) with no `baked_rows` workaround. The command and earlier passing result were:
+### Shifted projection: public converter output
+
+`tests/test_shifted_projection_probes.py` compares the model with the workbook's own Excel-saved values. The default fixture is `2026-12-24_public-repro_converter-output.xlsm` (SHA-256 `477b37618aa240956fdc563bd68fcdeb652d285efdde35a26a20ee1f6987ddf5`). The workbook is supplied separately, not committed. With `DSF_SHIFTED_WORKBOOK` unset, the test looks in `tests/fixtures/`, then the repository root, then downloads from `PUBLIC_REPRO_DRIVE_LINK` if configured. Local and downloaded defaults must match the fingerprint. A stale download is rejected before caching. With neither a fixture nor a link, the test skips; a skip is not verification.
+
+To reproduce the recorded check, supply the pinned file and run:
 
 ```sh
-DSF_SHIFTED_WORKBOOK=<excel-recalculated workbook> python -m unittest tests.test_shifted_projection_probes -v
+python -m unittest tests.test_shifted_projection_probes -v
 ```
 
 ```text
 test_every_probe_matches_excel ... ok
 ```
+
+Set `DSF_SHIFTED_WORKBOOK` to an explicit path to check another conversion instead. This selects that file without requiring the default fingerprint; the same 76 comparisons and `atol=1e-6` still apply.
+
+On 24 December 2026, the public 2026 source was converted onto the pinned IDA21 template. Desktop Excel 16.0 on Windows ran `CalculateFullRebuild` on a copy, finished calculation and saved it with macros disabled and external links not updated. The source and output both start projections in 2026. `data_REM_FINAL!H1:Q2` retained the ten 2013–2022 observations exactly. `R1` is 2023, `R2` is blank, and `Source` and `Updated` are in `S1:T1`.
+
+On CPython 3.13.5 with `fastpyxl` 1.1.1 and `lic-dsf-2025-08-12` at `b69de18`, all **76 of 76** probes matched without a workaround. The 72 numerical samples were finite (largest absolute difference `1.1368683772161603e-13`), and all four text sentinels matched exactly. No probe held an Excel error. The result was `computed_unverified`, `saved_cache: matched`, `exact_excel: pending`.
+
+The 16 November output starts in 2025. All 76 saved values were identical at the same **projection offsets** in the two files. For example, offset zero compares 2025 with 2026, not the same calendar year. The November file still fails model loading on `b69de18`: `data_REM_FINAL!R1` contains `Source` instead of a year. Earlier results, including the preceding `Classification!CL18` failure, are recorded in the [decision log](decisions.md).
+
+The December copy is a regression fixture, not an approved conversion. The separate read-only comparison against the source baseline passed 247 of 247 checks, but the converter's formal first-run check refused the draft because there was no finalization record. Excel errors elsewhere in the workbook were also present at the same addresses with the same error types in November. The probe result does not certify every formula or a changed scenario.
+
+### Other source checks
 
 The JavaScript suites check interface handlers with neutral synthetic data. They do not launch a browser or calculate a real workbook. The initial lint gate targets implementation errors. Installation, actual browser interaction, package downloads and independent numerical checks remain separate evidence.
 
