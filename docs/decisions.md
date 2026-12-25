@@ -415,3 +415,17 @@ On 22 December 2026 on CPython 3.13.5 (Windows AMD64), after reinstalling `lic-d
 - `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
 
 The pinned calculation library revision, official-example regression fixture, locked absolute tolerance `1e-6`, `exact_excel: pending` label, and scoped 9 November 2026 Excel receipt are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.
+
+## 24 December 2026: replace the shifted-projection converter fixture
+
+For [issue #36](https://github.com/Teal-Insights/lic-dsf-scenario-tool/issues/36), use the Excel-recalculated 24 December public converter output in `tests/test_shifted_projection_probes.py`. It replaces the 16 November output for this test only. The default local file and any download must match the [recorded fingerprint](verification.md#shifted-projection-public-converter-output). `DSF_SHIFTED_WORKBOOK` still selects an explicit comparison file. Neither workbook is committed.
+
+The 2026 source exercises the same ten-year remittance layout as the November case. The converter retained those observations and added the 2023 header with no invented value. The November file still fails at `data_REM_FINAL!R1` on `b69de18`. Its first projection year is 2025 rather than 2026, but the two Excel caches agree exactly on all 76 samples by projection offset. The separate 2025 shifted-template test remains in place.
+
+On Windows with CPython 3.13.5, `fastpyxl` 1.1.1 and `lic-dsf-2025-08-12` at `b69de18`, the model matched the replacement's Excel cache on 72 numerical probes (maximum absolute difference `1.1368683772161603e-13`, locked `atol=1e-6`) and four exact text sentinels. No engine change or input workaround was needed. This is saved-cache regression evidence only: `exact_excel` remains `pending`, the 9 November receipt is unchanged and the draft was not finalized.
+
+Local source checks on 24 December:
+
+- The standalone Python suite passed 230 tests, including both shifted-projection tests, with two platform skips (Linux GNU tar and unavailable symbolic links). The run used direct CPython with the virtual environment's packages available to child processes and `DSF_SHIFTED_WORKBOOK` unset.
+- The Windows virtual environment launcher still caused `calculation_parent_unavailable` in `test_worker_encoding`. A separate concurrent run hit a schema check in `test_concurrent_initializers_recheck_under_lock`. Both tests passed in the standalone run; neither issue was fixed by this fixture change.
+- Both unchanged official-example regression cases passed (606 checks each), as did all 14 JavaScript suites and `ruff check src tests scripts`.
