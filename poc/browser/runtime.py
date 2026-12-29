@@ -9,7 +9,7 @@ import json
 from importlib.metadata import distribution
 from pathlib import Path
 
-LIBRARY_COMMIT = "b69de184562b7b19317b988e6ddcd7d2dbf78893"
+LIBRARY_COMMIT = "98e4edbfe5435918f3634a15f4b29de8e402e00d"
 LIBRARY_URL = "https://github.com/Teal-Insights/lic-dsf-2025-08-12"
 
 

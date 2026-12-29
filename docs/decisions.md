@@ -429,3 +429,20 @@ Local source checks on 24 December:
 - The standalone Python suite passed 230 tests, including both shifted-projection tests, with two platform skips (Linux GNU tar and unavailable symbolic links). The run used direct CPython with the virtual environment's packages available to child processes and `DSF_SHIFTED_WORKBOOK` unset.
 - The Windows virtual environment launcher still caused `calculation_parent_unavailable` in `test_worker_encoding`. A separate concurrent run hit a schema check in `test_concurrent_initializers_recheck_under_lock`. Both tests passed in the standalone run; neither issue was fixed by this fixture change.
 - Both unchanged official-example regression cases passed (606 checks each), as did all 14 JavaScript suites and `ruff check src tests scripts`.
+
+## 29 December 2026: calculation library revision 98e4edb
+
+The pinned `lic-dsf-2025-08-12` revision is now `98e4edbfe5435918f3634a15f4b29de8e402e00d` (`excel-grapher` 25.6.0, deployed from `Teal-Insights/lic-dsf-extraction-pipeline@d6ad1b2d0ac531bccb4ff1c5553ed63dce175b58`). The package version remains 0.1.0, and the Python 3.13 and `fastpyxl==1.1.1` requirements are unchanged. This revision updates `pyproject.toml`, `uv.lock`, `src/lic_dsf/engine.py`, `poc/browser/build_wheels.py`, `poc/browser/runtime.py`, and `tests/test_library_defects.py`.
+
+Within the generated library package, only `lic_dsf_2025_08_12/excel.py` changed from `b69de18`: blank-operand coercion in `compare_scalars`, 15-significant-digit normalization in `ROUND` and `ROUNDDOWN`, shared `AVERAGEIF`/`SUMIF`/`SUMIFS`/`SEARCH` and cached wildcard-regex helpers, and refined stored-error propagation and lazy range handling in `IF`, `IFERROR`, `IFNA`, `ISNA`, `CHOOSE`, `INDEX`, `VLOOKUP`, and `xl_at`. No application workarounds were added or needed.
+
+On 29 December 2026 on CPython 3.13.5 (Windows AMD64) with `fastpyxl` 1.1.1 (`uv pip check` reporting all 17 installed packages compatible):
+
+- `scripts/verify_official_example.py` passed both control and lower-growth regression cases against the unchanged `tests/fixtures/official-example-regression.json` (606 checked leaves each, tolerance `1e-6`, `computed_unverified`, 76 of 76 saved-cache probes matched; fresh Excel verification not performed).
+- `tests/test_library_defects.py` passed all 8 checks.
+- `tests/test_shifted_projection.py` passed: the 2025-shifted official workbook matched the 2024 official samples across all 72 chart points at the same offset within `1e-6`.
+- `tests/test_shifted_projection_probes.py` passed all 76 probes against the 24 December public converter fixture (`2026-12-24_public-repro_converter-output.xlsm`, SHA-256 `477b37618aa240956fdc563bd68fcdeb652d285efdde35a26a20ee1f6987ddf5`) within `1e-6` (largest absolute numerical difference `1.1368683772161603e-13`, all four text sentinels exact).
+- `tests/test_briefing_pack.py` and the remaining component suites (aside from the pre-existing sandbox-restricted `os.link` hardlink checks and the Windows `.venv` launcher `calculation_parent_unavailable` failure in `test_worker_encoding`) passed.
+- `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
+
+The calculation identity changes (`engine_revision` `98e4edbfe5435918f3634a15f4b29de8e402e00d`, `core_sha256` `9ebcb09fe375908cb4bad9174eac67aa3694010cec4f2c53c65067cbcd90f766`), invalidating earlier saved current-run matches. The regression fixture, locked tolerance `1e-6`, `exact_excel: pending` label, and the 9 November Excel receipt scope are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.
