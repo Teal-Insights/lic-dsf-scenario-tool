@@ -445,4 +445,18 @@ On 29 December 2026 on CPython 3.13.5 (Windows AMD64) with `fastpyxl` 1.1.1 (`uv
 - `tests/test_briefing_pack.py` and the remaining component suites (aside from the pre-existing sandbox-restricted `os.link` hardlink checks and the Windows `.venv` launcher `calculation_parent_unavailable` failure in `test_worker_encoding`) passed.
 - `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
 
-The calculation identity changes (`engine_revision` `98e4edbfe5435918f3634a15f4b29de8e402e00d`, `core_sha256` `9ebcb09fe375908cb4bad9174eac67aa3694010cec4f2c53c65067cbcd90f766`), invalidating earlier saved current-run matches. The regression fixture, locked tolerance `1e-6`, `exact_excel: pending` label, and the 9 November Excel receipt scope are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.
+The calculation identity changes (`engine_revision` `98e4edbfe5435918f3634a15f4b29de8e402e00d`, clean-build `core_sha256` `c439d5a43c79a545739dd69932ed5b1f78a023027c0e4d190dc661f66f2d26af`), invalidating earlier saved current-run matches. The regression fixture, locked tolerance `1e-6`, `exact_excel: pending` label, and the 9 November Excel receipt scope are unchanged.
+
+## 29 December 2026: publish the merged public application
+
+This publishes `main` at `ccf782c` (`lic-dsf-2025-08-12` at `98e4edbfe5435918f3634a15f4b29de8e402e00d` and `fastpyxl` 1.1.1 without `openpyxl`) to the private S3 origin for `https://d3iptw2fvdc3fp.cloudfront.net/`. The uploaded objects are `runtime.py`, `manifest.json`, `wheels/fastpyxl-1.1.1-py3-none-any.whl`, `wheels/lic_dsf_2025_08_12-0.1.0-py3-none-any.whl`, and `wheels/lic_dsf_scenario_tool-0.1.0a3-py3-none-any.whl`, each with `Cache-Control: no-store`. `workspace.html` (164,461 bytes, SHA-256 `3037ac5497a14ed918956a2584f301c3e9b74c3607496c19e3a08e4a2316babf`), `index.html` (9,505 bytes), `app-worker.js` (5,076 bytes), `worker.js` (3,106 bytes), `browser-bridge.js` (3,280 bytes), `session.py` (16,423 bytes), `wheels/et_xmlfile-2.0.0-py3-none-any.whl` (18,059 bytes), fonts, the checked official template, and the Pyodide 314.0.7 runtime objects already matched the exact bytes on `main` and were left in place. Obsolete `wheels/fastpyxl-1.1.0-py3-none-any.whl` and `wheels/openpyxl-3.1.5-py2.py3-none-any.whl` were deleted from the bucket.
+
+Uploaded object sizes and SHA-256 digests:
+
+- `/runtime.py`: 2,658 bytes, SHA-256 `ec57bb120288105b9e680d23ecdc2f09a619366f6a6e18b73fcd777a8d9bfa1c`
+- `/manifest.json`: 422 bytes, SHA-256 `80c677ca9ea1b3f0ed3d2d43acf81733197214d3821c199a0bdf1a6fd11856f7` (lists the four wheels above, `/pyodide/v314.0.7/full/`, and `library_commit` `98e4edbfe5435918f3634a15f4b29de8e402e00d`)
+- `/wheels/fastpyxl-1.1.1-py3-none-any.whl`: 293,950 bytes, SHA-256 `d37fca457ec6ca5f188ad763d85106758633c9337bdab52d92c5d739f5988775`
+- `/wheels/lic_dsf_2025_08_12-0.1.0-py3-none-any.whl`: 1,829,476 bytes, SHA-256 `57fe25a52324e05f4fea56b03cdaada88a09eed241e942c9c7cea54d682cf22a` (with injected `direct_url.json` commit `98e4edbfe5435918f3634a15f4b29de8e402e00d`)
+- `/wheels/lic_dsf_scenario_tool-0.1.0a3-py3-none-any.whl`: 699,494 bytes, SHA-256 `cf56ad8b0d16a65487a0d75c492c756b7920149733ec3406e818ac2bba5857d8` (built cleanly without removed workaround modules `baked_rows.py` or `projection_axis.py`)
+
+Invalidation `IAAEJGJLO7QTY6NHD4BFIAHFCT` completed for `/*` on `E17B33HD6XO4KP`. The next request for `/` and each uploaded object returned `Miss from cloudfront` followed by `Hit from cloudfront` with exact byte-for-byte SHA-256 matches, `/app` returned the same 164,461 bytes as `workspace.html`, and the two deleted wheel paths returned HTTP 403. This check compared published bytes; it did not execute a calculation in a live browser. The result contract, evidence labels, absolute tolerance `1e-6`, and scoped 9 November Excel receipt are unchanged.
