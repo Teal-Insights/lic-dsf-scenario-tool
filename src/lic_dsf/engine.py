@@ -21,7 +21,7 @@ from .scenarios import normalize_scenario
 
 LIBRARY_DISTRIBUTION = "lic-dsf-2025-08-12"
 ENGINE_VERSION = "0.1.0"
-ENGINE_REVISION = "b69de184562b7b19317b988e6ddcd7d2dbf78893"
+ENGINE_REVISION = "98e4edbfe5435918f3634a15f4b29de8e402e00d"
 _A2 = "A2. Alternative Scenario :[Customize, enter title]"
 # attribute, scenario key for the reference baseline, attribute, scenario key for customized
 _SERIES = {
