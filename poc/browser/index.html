@@ -14,6 +14,7 @@
     .kicker { color: var(--muted); font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; }
     .banner, section { background: var(--paper); border: 1px solid var(--line); padding: .9rem 1rem; margin: 1rem 0; }
     .banner { border-left: 4px solid var(--cyan); }
+    .banner.warning { border-left-color: #895000; background: #fff8e8; }
     label { display: block; font-weight: 650; margin-bottom: .35rem; }
     select, button, input { font: inherit; }
     select { min-width: 18rem; padding: .35rem; }
@@ -45,6 +46,7 @@
     <label for="file">Supported LIC-DSF workbook</label>
     <input id="file" type="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12">
     <p id="identity" class="meta"></p>
+    <p id="cacheNotice" class="banner warning hidden" role="status"></p>
   </section>
 
   <section>
@@ -70,6 +72,7 @@
 const status = document.querySelector("#status");
 const fileInput = document.querySelector("#file");
 const identity = document.querySelector("#identity");
+const cacheNotice = document.querySelector("#cacheNotice");
 const caseSelect = document.querySelector("#case");
 const calculateButton = document.querySelector("#calculate");
 const downloadButton = document.querySelector("#download");
@@ -139,6 +142,20 @@ worker.onmessage = (event) => {
   if (message.type === "inspected") {
     inspection = message.payload;
     identity.textContent = inspection.sha + (inspection.first_year ? " · first projection year " + inspection.first_year : "");
+    const cacheSource = inspection.saved_cache_source || "excel";
+    if (cacheSource === "dsa_converter_excel_grapher") {
+      cacheNotice.textContent = "Saved values came from Teal Insights DSA converter (excel-grapher), not Desktop Microsoft Excel. Matching them checks consistency within the same engine family rather than independent Excel corroboration. Open, recalculate, and save the converted workbook in Desktop Microsoft Excel before relying on results where certifiable correctness is required.";
+      cacheNotice.classList.remove("hidden");
+    } else if (cacheSource === "full_calc_on_load_pending") {
+      cacheNotice.textContent = "This workbook is marked for full recalculation on load in Excel (fullCalcOnLoad). Open, recalculate, and save it in Desktop Microsoft Excel before relying on results where certifiable correctness is required.";
+      cacheNotice.classList.remove("hidden");
+    } else if (cacheSource === "unknown") {
+      cacheNotice.textContent = "Workbook metadata does not identify Microsoft Excel as the saved-value writer. Open, recalculate, and save this workbook in Desktop Microsoft Excel before relying on results where certifiable correctness is required.";
+      cacheNotice.classList.remove("hidden");
+    } else {
+      cacheNotice.textContent = "";
+      cacheNotice.classList.add("hidden");
+    }
     fillCases();
     if (inspection.errors?.length) show(inspection.errors.join(" "));
   }
@@ -151,6 +168,7 @@ worker.onmessage = (event) => {
     evidence.textContent = [
       found.calculation,
       found.saved_cache ? "saved cache " + found.saved_cache : "",
+      found.saved_cache_source ? "cache source " + found.saved_cache_source : "",
       found.cache_total != null ? found.cache_passed + "/" + found.cache_total + " probes" : "",
       message.seconds.toFixed(1) + " seconds",
     ].filter(Boolean).join(" · ");
@@ -179,6 +197,8 @@ fileInput.addEventListener("change", async () => {
   downloadButton.classList.add("hidden");
   table.classList.add("hidden");
   evidence.textContent = "";
+  cacheNotice.textContent = "";
+  cacheNotice.classList.add("hidden");
   if (!file) return;
   if (file.size > 25 * 1024 * 1024) {
     show("Choose a workbook smaller than 25 MB.");

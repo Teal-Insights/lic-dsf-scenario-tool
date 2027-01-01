@@ -70,6 +70,9 @@ def inspect_upload(path):
         "warnings": list(info["warnings"]),
         "first_year": info["first_projection_year"],
         "years": list(info["input_years"]),
+        "saved_cache_source": info["package"]["saved_cache_source"],
+        "saved_cache_writer": info["package"]["saved_cache_writer"],
+        "full_calc_on_load": info["package"]["full_calc_on_load"],
         "cases": cases,
     })
 

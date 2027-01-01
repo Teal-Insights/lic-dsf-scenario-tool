@@ -47,7 +47,7 @@ Historical and tailored stress tests, public debt service/revenue, all annual ou
 | --- | --- | --- |
 | SHA-256 identity | Exact workbook bytes | Compatibility or correctness |
 | Supported structure | Recognised sheets, labels, years and formula geometry | Support for arbitrary formula edits |
-| Saved-cache agreement | Selected evaluator outputs agree with values saved in the supplied file | Fresh Excel recalculation |
+| Saved-cache agreement | Selected evaluator outputs agree with values saved in the supplied file (when `docProps/app.xml` or `calcPr` shows those values came from `Teal Insights DSA converter` / `excel-grapher` or remain pending `fullCalcOnLoad`, agreement checks consistency within the same engine family rather than independent Desktop Excel corroboration) | Fresh Excel recalculation, or independent Excel corroboration when the saved cache was not written by Desktop Excel |
 | Dynamic-reference/output checks | Reports observed changes in selected sentinels, missing/error outputs or reference baselines | A no-trigger result does not prove the absence of missed dependencies, including within or outside the monitored set |
 | Computed, unverified | The current saved inputs produced a result with stated checks | Exact-run Excel equivalence |
 | Review required | A reported inconsistency needs investigation | Permission to treat the result as verified |

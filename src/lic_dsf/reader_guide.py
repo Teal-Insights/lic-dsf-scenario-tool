@@ -56,7 +56,7 @@ def technical_glossary():
         ('interest_rate_percent / grace_years / maturity_years', 'Scenario financing levels. Blank inherited values mean use workbook treatment; they do not mean zero interest or a zero-year loan.'),
         ('revision', 'The saved version of a scenario, including its shared text.'),
         ('contract_version / engine_identity_json', 'The calculation contract and software/dependency identities used for reproducibility.'),
-        ('evidence_json / warnings_json', 'Machine-readable check outcomes and warnings. These do not add verification beyond the stated checks.'),
+        ('evidence_json / warnings_json', 'Machine-readable check outcomes, saved-cache provenance and warnings. These do not add verification beyond the stated checks.'),
         ('manifest.json', 'Exported filenames, sizes and fingerprints used to detect later file changes.'),
     ]
 
@@ -95,6 +95,32 @@ def comparison_name(summary):
     return join_names(alternatives) + ' compared with ' + comparator
 
 
+def cache_provenance_orientation(summary):
+    source = summary.get('saved_cache_source')
+    if source == 'dsa_converter_excel_grapher':
+        lead = (
+            'The uploaded workbook’s saved cached values were written by Teal Insights DSA converter (excel-grapher), '
+            'not Desktop Microsoft Excel, and full recalculation on load remains requested.'
+            if summary.get('saved_cache_full_calc_on_load') else
+            'The uploaded workbook’s saved cached values were written by Teal Insights DSA converter (excel-grapher), '
+            'not Desktop Microsoft Excel.'
+        )
+        return ('Workbook saved-value provenance',
+                lead + ' Matching those saved values checks consistency within the same engine family rather than '
+                'independent Excel corroboration. Open, recalculate and save the converted workbook in Desktop '
+                'Microsoft Excel before relying on results where certifiable correctness is required.')
+    if source == 'full_calc_on_load_pending':
+        return ('Workbook saved-value provenance',
+                'The uploaded workbook is still marked for full recalculation on load in Excel (fullCalcOnLoad). '
+                'Matching its saved values does not confirm a completed Desktop Excel recalculation. Open, recalculate and save '
+                'the workbook in Desktop Microsoft Excel before relying on results where certifiable correctness is required.')
+    if source == 'unknown':
+        return ('Workbook saved-value provenance',
+                'The uploaded workbook’s metadata does not identify Microsoft Excel as the application that wrote its saved cached values. '
+                'Open, recalculate and save the workbook in Desktop Microsoft Excel before relying on results where certifiable correctness is required.')
+    return None
+
+
 def comparison_orientation(summary):
     official = summary['provenance']['kind'] == 'official_illustrative_template'
     source = ('Official World Bank LIC-DSF template, IDA21 file version 08-12-2025. ' + summary['provenance']['disclosure']) if official else 'Analyst-supplied workbook in the supported LIC-DSF template format.'
@@ -102,11 +128,13 @@ def comparison_orientation(summary):
     statuses = [item['status'] for item in summary['evidence']]
     status = (statuses[0] + ' for all ' + str(len(statuses)) + ' cases.' if len(statuses) > 1 and len(set(statuses)) == 1
               else '; '.join(item['scenario'] + ': ' + item['status'] for item in summary['evidence']))
+    cache_item = cache_provenance_orientation(summary)
     # A saved heading may name the comparison; the factual case list is kept beside it.
     return ([('This comparison', label or comparison_name(summary))]
             + ([('Cases compared', comparison_name(summary))] if label else []) + [
         ('Comparison case', summary['comparator']),
         ('Starting source', source + ' The alternative scenarios use supplied assumptions and are calculated by this tool; they are not forecasts supplied by the World Bank.'),
         ('Recorded check status', status),
+    ] + ([cache_item] if cache_item is not None else []) + [
         ('What varies in this comparison', financing_comparison_note([a['financing_terms'] for a in summary['assumptions']])),
     ])

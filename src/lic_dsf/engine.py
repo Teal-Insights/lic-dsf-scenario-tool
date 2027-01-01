@@ -194,6 +194,12 @@ def _calculate(path, scenario=None, expected_sha256=None):
                 'dynamic_reference_check': 'review_required' if dynamic or degradation or baseline_changed else 'no_trigger_observed',
                 'review_probes': sorted(set(dynamic + degradation + baseline_changed)),
                 'calculation': 'review_required' if mismatches or dynamic or degradation or baseline_changed else 'computed_unverified'}
+    cache_source = info['package']['saved_cache_source']
+    if cache_source != 'excel':
+        evidence['saved_cache_source'] = cache_source
+        if info['package']['saved_cache_writer'] is not None:
+            evidence['saved_cache_writer'] = info['package']['saved_cache_writer']
+        evidence['saved_cache_full_calc_on_load'] = bool(info['package']['full_calc_on_load'])
     points = []
     for metric, _title, units, sheet, base, custom, col, _header in METRICS:
         for offset in OFFSETS:

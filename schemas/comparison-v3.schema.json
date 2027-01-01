@@ -223,6 +223,26 @@
                   },
                   "saved_cache": {
                     "const": "matched"
+                  },
+                  "saved_cache_source": {
+                    "enum": [
+                      "excel",
+                      "dsa_converter_excel_grapher",
+                      "full_calc_on_load_pending",
+                      "unknown"
+                    ]
+                  },
+                  "saved_cache_writer": {
+                    "enum": [
+                      "Microsoft Excel",
+                      "Microsoft Excel Online",
+                      "Microsoft Macintosh Excel",
+                      "Teal Insights DSA converter",
+                      null
+                    ]
+                  },
+                  "saved_cache_full_calc_on_load": {
+                    "type": "boolean"
                   }
                 }
               },

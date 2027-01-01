@@ -8,7 +8,7 @@ A calculation can complete before it has been independently verified against Mic
 | --- | --- | --- |
 | Workbook fingerprint | Whether two people have the same exact file | Correct assumptions or calculations |
 | Layout and input checks | Whether the file matches the supported structure and inputs are complete | Support for every version of the LIC-DSF template |
-| Saved-workbook consistency | Whether selected recalculated values agree with values already saved in the workbook | A fresh Excel recalculation of your changed scenario |
+| Saved-workbook consistency | Whether selected recalculated values agree with values already saved in the workbook (and whether package metadata indicates those saved values came from `DSA-converter` / `excel-grapher` or remain flagged `fullCalcOnLoad` rather than Desktop Excel) | A fresh Excel recalculation of your changed scenario, or independent Excel corroboration when the cache came from `excel-grapher` |
 | Application regression | Whether a new run reproduces our recorded example outputs | Independent confirmation that the evaluator implements every Excel feature correctly |
 | Cross-platform comparison | Whether tested Mac and Windows runs agree within the fixed tolerance | Acceptance on every laptop or institutional configuration |
 | Fresh Excel comparison | Whether the same inputs agree with a separately recalculated Excel workbook | Economic plausibility or official endorsement |
@@ -94,7 +94,7 @@ The December copy is a regression fixture, not an approved conversion. The separ
 
 ### Other source checks
 
-The JavaScript suites check interface handlers with neutral synthetic data. They do not launch a browser or calculate a real workbook. The initial lint gate targets implementation errors. Installation, actual browser interaction, package downloads and independent numerical checks remain separate evidence.
+The JavaScript suites check interface handlers with neutral synthetic data. They do not launch a browser or calculate a real workbook. `tests/test_cache_provenance.py` and `tests/cache_provenance.js` exercise saved-cache provenance detection (`docProps/app.xml` `<Application>` and `xl/workbook.xml` `calcPr/@fullCalcOnLoad`, ignoring `DSALabel`), calculation evidence, chart/briefing exports, and UI notices. The initial lint gate targets implementation errors. Installation, actual browser interaction, package downloads and independent numerical checks remain separate evidence.
 
 The [CI workflow](https://github.com/Teal-Insights/lic-dsf-scenario-tool/actions/workflows/checks.yml) runs these checks on Linux, Windows and Mac hosted runners. A workflow file is not proof that a run passed. Release notes must link the actual runs for the published candidate and distinguish source checks from downloadable desktop-package acceptance.
 
