@@ -98,11 +98,17 @@ def comparison_name(summary):
 def cache_provenance_orientation(summary):
     source = summary.get('saved_cache_source')
     if source == 'dsa_converter_excel_grapher':
+        lead = (
+            'The uploaded workbook’s saved cached values were written by Teal Insights DSA converter (excel-grapher), '
+            'not Desktop Microsoft Excel, and full recalculation on load remains requested.'
+            if summary.get('saved_cache_full_calc_on_load') else
+            'The uploaded workbook’s saved cached values were written by Teal Insights DSA converter (excel-grapher), '
+            'not Desktop Microsoft Excel.'
+        )
         return ('Workbook saved-value provenance',
-                'The uploaded workbook’s saved cached values were written by Teal Insights DSA converter (excel-grapher), '
-                'not Desktop Microsoft Excel, and full recalculation on load remains requested. Matching those saved values '
-                'checks consistency within the same engine family rather than independent Excel corroboration. Open, recalculate '
-                'and save the converted workbook in Desktop Microsoft Excel before relying on results where certifiable correctness is required.')
+                lead + ' Matching those saved values checks consistency within the same engine family rather than '
+                'independent Excel corroboration. Open, recalculate and save the converted workbook in Desktop '
+                'Microsoft Excel before relying on results where certifiable correctness is required.')
     if source == 'full_calc_on_load_pending':
         return ('Workbook saved-value provenance',
                 'The uploaded workbook is still marked for full recalculation on load in Excel (fullCalcOnLoad). '

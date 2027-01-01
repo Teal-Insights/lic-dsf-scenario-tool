@@ -163,7 +163,7 @@ def comparison_summary(comparison):
     labels = [_label(r.get('share_label'), f'Scenario {i+1}') for i,r in enumerate(runs)]
     if len(set(labels)) != len(labels) or 'Reference baseline' in labels:
         raise ValueError('Use distinct share labels, separate from Reference baseline.')
-    indexes=[];statuses=[];assumptions=[];cache_sources=[]
+    indexes=[];statuses=[];assumptions=[];cache_sources=[];full_calc_flags=[]
     metric_map={m[0]:m for m in METRICS}
     thresholds=None
     for run,label in zip(runs,labels):
@@ -174,7 +174,11 @@ def comparison_summary(comparison):
         source=result.get('evidence',{}).get('saved_cache_source')
         if source is not None and source not in _CACHE_SOURCE_ORDER:
             raise ValueError('Unsupported saved-cache provenance.')
+        full_calc=result.get('evidence',{}).get('saved_cache_full_calc_on_load')
+        if full_calc is not None and not isinstance(full_calc,bool):
+            raise ValueError('Unsupported saved-cache recalculation flag.')
         cache_sources.append(source or 'excel')
+        full_calc_flags.append(bool(full_calc))
         idx={}
         for p in result.get('points',[]):
             metric=p.get('metric');year=p.get('year')
@@ -223,6 +227,7 @@ def comparison_summary(comparison):
     saved_cache_source=next((item for item in _CACHE_SOURCE_ORDER if item in cache_sources),'excel')
     return {'labels':labels,'comparator':labels[comparator_index], 'rows':rows,'provenance':provenance,
             'saved_cache_source':saved_cache_source,
+            'saved_cache_full_calc_on_load':any(full_calc_flags),
             'chart_context':context,
             'evidence':evidence,'assumptions':assumptions,'coverage':SCOPE,
             'year_convention':'Workbook year labels; sampled observations only.',

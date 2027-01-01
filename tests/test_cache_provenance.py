@@ -242,20 +242,21 @@ class CalculationEvidenceProvenanceTests(unittest.TestCase):
 
 
 class ExportAndChartProvenanceTests(unittest.TestCase):
-    def _converter_comparison(self):
+    def _converter_comparison(self, *, full_calc_on_load=True):
         c = public_fixture()
         for run in c["runs"]:
             run["result"]["evidence"]["saved_cache"] = "matched"
             run["result"]["evidence"]["saved_cache_source"] = "dsa_converter_excel_grapher"
             run["result"]["evidence"]["saved_cache_writer"] = "Teal Insights DSA converter"
-            run["result"]["evidence"]["saved_cache_full_calc_on_load"] = True
+            run["result"]["evidence"]["saved_cache_full_calc_on_load"] = full_calc_on_load
             run["result"]["warnings"].append("saved_cache_from_excel_grapher")
         return shareable(c)
 
     def test_summary_orientation_and_packet_surface_converter_provenance(self):
-        c = self._converter_comparison()
+        c = self._converter_comparison(full_calc_on_load=True)
         summary = charts.comparison_summary(c)
         self.assertEqual(summary["saved_cache_source"], "dsa_converter_excel_grapher")
+        self.assertTrue(summary["saved_cache_full_calc_on_load"])
         note = charts.verification_note(summary)
         self.assertIn("Teal Insights DSA converter (excel-grapher)", note)
         self.assertIn("Desktop Excel", note)
@@ -263,6 +264,7 @@ class ExportAndChartProvenanceTests(unittest.TestCase):
 
         orientation = dict(comparison_orientation(summary))
         self.assertIn("Workbook saved-value provenance", orientation)
+        self.assertIn("full recalculation on load remains requested", orientation["Workbook saved-value provenance"])
         self.assertIn("same engine family", orientation["Workbook saved-value provenance"])
         self.assertIn("Desktop Microsoft Excel", orientation["Workbook saved-value provenance"])
 
@@ -275,6 +277,7 @@ class ExportAndChartProvenanceTests(unittest.TestCase):
             self.assertIn("Teal Insights DSA converter (excel-grapher)", manifest["verification"])
             readme = archive.read("READ ME.txt").decode("utf-8")
             self.assertIn("WORKBOOK SAVED-VALUE PROVENANCE", readme)
+            self.assertIn("full recalculation on load remains requested", readme)
             self.assertIn("Desktop Microsoft Excel", readme)
             exported_json = json.loads(archive.read("data-and-assumptions.json"))
             self.assertEqual(
@@ -286,14 +289,48 @@ class ExportAndChartProvenanceTests(unittest.TestCase):
         guide = {row[0].value: row[1].value for row in wb["Read me first"] if row[0].value}
         self.assertIn("Teal Insights DSA converter (excel-grapher)", guide["Verification"])
         self.assertIn("Workbook saved-value provenance", guide)
+        self.assertIn("full recalculation on load remains requested", guide["Workbook saved-value provenance"])
         self.assertIn("same engine family", guide["Workbook saved-value provenance"])
         self.assertIn("saved_cache_source", wb["Evidence"]["G2"].value)
 
-    def test_rejects_unrecognized_saved_cache_source(self):
+    def test_converter_orientation_omits_full_calc_phrase_when_flag_is_false(self):
+        c = self._converter_comparison(full_calc_on_load=False)
+        summary = charts.comparison_summary(c)
+        self.assertEqual(summary["saved_cache_source"], "dsa_converter_excel_grapher")
+        self.assertFalse(summary["saved_cache_full_calc_on_load"])
+        orientation = dict(comparison_orientation(summary))
+        prose = orientation["Workbook saved-value provenance"]
+        self.assertIn("Teal Insights DSA converter (excel-grapher), not Desktop Microsoft Excel.", prose)
+        self.assertNotIn("full recalculation on load remains requested", prose)
+        wb = load_workbook(io.BytesIO(workbook_bytes(tables(c), c)))
+        guide = {row[0].value: row[1].value for row in wb["Read me first"] if row[0].value}
+        self.assertNotIn("full recalculation on load remains requested", guide["Workbook saved-value provenance"])
+
+    def test_rejects_unrecognized_saved_cache_source_and_flag(self):
         c = public_fixture()
         c["runs"][0]["result"]["evidence"]["saved_cache_source"] = "untrusted_writer"
         with self.assertRaisesRegex(ValueError, "saved-cache provenance"):
             charts.comparison_summary(c)
+        c2 = public_fixture()
+        c2["runs"][0]["result"]["evidence"]["saved_cache_full_calc_on_load"] = "yes"
+        with self.assertRaisesRegex(ValueError, "saved-cache recalculation flag"):
+            charts.comparison_summary(c2)
+
+    def test_comparison_v3_schema_closes_saved_cache_writer_enum(self):
+        schema = json.loads((ROOT / "schemas" / "comparison-v3.schema.json").read_text(encoding="utf-8"))
+        evidence_props = schema["properties"]["runs"]["items"]["properties"]["result"]["properties"]["evidence"]["properties"]
+        self.assertEqual(
+            evidence_props["saved_cache_writer"],
+            {
+                "enum": [
+                    "Microsoft Excel",
+                    "Microsoft Excel Online",
+                    "Microsoft Macintosh Excel",
+                    "Teal Insights DSA converter",
+                    None,
+                ]
+            },
+        )
 
     def test_converter_note_fits_charts_with_max_heading_and_labels(self):
         c = self._converter_comparison()

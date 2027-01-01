@@ -32,11 +32,26 @@ function setup(cacheSource='excel',fullCalc=false){
  assert.match(s.$('baselineTable').innerHTML,/Teal Insights DSA converter \(excel-grapher\)/);
  s.settleCalcState('case',1,null);
  assert.match(s.$('calcState').textContent,/DSA converter \(excel-grapher\)/);
- const evidence=s.comparisonEvidenceHTML({runs:[{result:{evidence:{saved_cache_source:'dsa_converter_excel_grapher'}}}]});
+ const evidence=s.comparisonEvidenceHTML({runs:[{result:{evidence:{saved_cache_source:'dsa_converter_excel_grapher',saved_cache_full_calc_on_load:true}}}]});
  assert.match(evidence,/DSA converter \(excel-grapher\)/);
+ assert.match(evidence,/full recalculation on load remains requested/);
  assert.match(evidence,/same engine family/);
  assert.match(evidence,/Desktop Microsoft Excel/);
+ const evidenceNoFlag=s.comparisonEvidenceHTML({runs:[{result:{evidence:{saved_cache_source:'dsa_converter_excel_grapher',saved_cache_full_calc_on_load:false}}}]});
+ assert.match(evidenceNoFlag,/rather than Desktop Microsoft Excel/);
+ assert(!evidenceNoFlag.includes('full recalculation on load remains requested'));
 }
+// 1b. Step 5 previewBoth status keeps both fresh-Excel-pending and non-Excel cache facts.
+(async()=>{
+ const elements={};
+ const $=id=>elements[id]??={value:'ext_pv_gdp',textContent:'',innerHTML:'',classes:new Set(['hidden']),classList:{add(x){this.set.add(x);},remove(x){this.set.delete(x);},toggle(x,on){if(on)this.set.add(x);else this.set.delete(x);},contains(x){return this.set.has(x);},get set(){return elements[id].classes;}},removeAttribute(){},decode:async()=>{}};
+ const s={$,sha:'a'.repeat(64),sourceGeneration:1,comparisonGeneration:0,contextRecord:{revision:0},selection:new Set(['case']),dirty:false,contextDirty:false,comparison:{runs:[{scenario_id:'case',revision:1,result_hash:'h',result:{evidence:{saved_cache_source:'dsa_converter_excel_grapher'}}}]},chartURLs:{},chartsReady:false,exported:false,chartError:false,URL:{createObjectURL:()=>'blob:0',revokeObjectURL(){}},sourceCurrent:()=>true,comparisonRequest:()=>({scenario_ids:['case'],comparator_id:'case'}),comparisonTarget:()=>({requestGeneration:1}),comparisonCurrent:()=>true,interruptedComparison(){},clearComparison(){},clearCharts(){},resultSignature:v=>JSON.stringify(v.runs.map(r=>r.result_hash)),updateWorkflow(){},status(){},request:async(p)=>p==='/api/compare'?s.comparison:{blob:async()=>({})}};
+ vm.createContext(s);
+ for(const name of ['comparisonCacheSource','cacheProvenanceCopy','previewBoth'])vm.runInContext(code(name),s);
+ await s.previewBoth();
+ assert.match(s.$('chartsStatus').textContent,/Fresh Excel verification is pending\./);
+ assert.match(s.$('chartsStatus').textContent,/DSA converter \(excel-grapher\)/);
+})().catch(error=>{console.error(error);process.exitCode=1;});
 // 2. Full recalc on load pending and unknown writer show distinct notices.
 {
  const s=setup('full_calc_on_load_pending',true);
