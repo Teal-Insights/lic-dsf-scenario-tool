@@ -7,6 +7,7 @@ import re
 from pathlib import Path, PurePosixPath
 import stat
 import zipfile
+from xml.etree import ElementTree as ET
 from xml.parsers import expat
 
 from .contracts import CONTRACT_VERSION
@@ -18,6 +19,14 @@ MAX_ARCHIVE = 32 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 MAX_PART = 64 * 1024 * 1024
 MAX_MEMBERS = 4000
+_EXTENDED_PROPS_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties'
+_SPREADSHEET_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+_DSA_CONVERTER_APPLICATION = 'Teal Insights DSA converter'
+_EXCEL_APPLICATIONS = {
+    'microsoft excel': 'Microsoft Excel',
+    'microsoft excel online': 'Microsoft Excel Online',
+    'microsoft macintosh excel': 'Microsoft Macintosh Excel',
+}
 
 
 class IntakeError(ValueError):
@@ -66,6 +75,36 @@ def _check_xml_part(content, *, required_xml):
         # XML, it cannot parse past a malformed prefix to resolve a declaration.
 
 
+def _cache_provenance(app_xml, workbook_xml):
+    """Classify saved-value provenance from docProps/app.xml and calcPr, never DSALabel."""
+    raw_app = None
+    if app_xml is not None:
+        root = ET.fromstring(app_xml)
+        if root.tag in (f'{{{_EXTENDED_PROPS_NS}}}Properties', 'Properties'):
+            nodes = [child for child in root if child.tag in (f'{{{_EXTENDED_PROPS_NS}}}Application', 'Application')]
+            if len(nodes) == 1 and len(nodes[0]) == 0:
+                raw_app = (nodes[0].text or '').strip() or None
+    wb_root = ET.fromstring(workbook_xml)
+    calc_nodes = [child for child in wb_root if child.tag in (f'{{{_SPREADSHEET_NS}}}calcPr', 'calcPr')]
+    full_calc_on_load = any((node.get('fullCalcOnLoad') or '').strip().lower() in ('1', 'true') for node in calc_nodes)
+    norm_app = raw_app.casefold() if raw_app else ''
+    if norm_app == _DSA_CONVERTER_APPLICATION.casefold():
+        return {'saved_cache_source': 'dsa_converter_excel_grapher',
+                'saved_cache_writer': _DSA_CONVERTER_APPLICATION,
+                'full_calc_on_load': full_calc_on_load}
+    if full_calc_on_load:
+        return {'saved_cache_source': 'full_calc_on_load_pending',
+                'saved_cache_writer': _EXCEL_APPLICATIONS.get(norm_app),
+                'full_calc_on_load': True}
+    if norm_app in _EXCEL_APPLICATIONS:
+        return {'saved_cache_source': 'excel',
+                'saved_cache_writer': _EXCEL_APPLICATIONS[norm_app],
+                'full_calc_on_load': False}
+    return {'saved_cache_source': 'unknown',
+            'saved_cache_writer': None,
+            'full_calc_on_load': False}
+
+
 def check_archive(path):
     path = Path(path)
     if not path.is_file():
@@ -80,6 +119,7 @@ def check_archive(path):
             if len(infos) > MAX_MEMBERS or sum(i.file_size for i in infos) > MAX_EXPANDED:
                 raise IntakeError("expanded_size_limit")
             names = set()
+            metadata_parts = {}
             for info in infos:
                 name = info.filename
                 parts = PurePosixPath(name).parts
@@ -87,17 +127,23 @@ def check_archive(path):
                         or '..' in parts or '.' in parts or '\x00' in name
                         or name.casefold() in names):
                     raise IntakeError("unsafe_archive_path")
-                names.add(name.casefold())
+                lower = name.casefold()
+                names.add(lower)
                 if stat.S_ISLNK(info.external_attr >> 16) or info.flag_bits & 1:
                     raise IntakeError("unsupported_archive_entry")
                 if info.file_size > MAX_PART or info.file_size > max(1, info.compress_size) * 1000:
                     raise IntakeError("expanded_part_limit")
                 if not info.is_dir():
-                    _check_xml_part(archive.read(info), required_xml=name.lower().endswith(('.xml', '.rels')))
+                    content = archive.read(info)
+                    _check_xml_part(content, required_xml=name.lower().endswith(('.xml', '.rels')))
+                    if lower in ('docprops/app.xml', 'xl/workbook.xml'):
+                        metadata_parts[lower] = content
             if not {'[content_types].xml', 'xl/workbook.xml', 'xl/_rels/workbook.xml.rels'} <= names:
                 raise IntakeError("invalid_workbook_package")
+            provenance = _cache_provenance(metadata_parts.get('docprops/app.xml'), metadata_parts['xl/workbook.xml'])
             return {'macro_part_present': 'xl/vbaproject.bin' in names,
-                    'external_links_present': any(n.startswith('xl/externallinks/') for n in names)}
+                    'external_links_present': any(n.startswith('xl/externallinks/') for n in names),
+                    **provenance}
     except (zipfile.BadZipFile, RuntimeError, OSError) as exc:
         raise IntakeError("invalid_workbook_package") from exc
 
@@ -135,6 +181,12 @@ def inspect_workbook(path):
         warnings.append('macros_present_not_executed')
     if package['external_links_present']:
         warnings.append('external_links_present_not_refreshed')
+    if package['saved_cache_source'] == 'dsa_converter_excel_grapher':
+        warnings.append('saved_cache_from_excel_grapher')
+    elif package['saved_cache_source'] == 'full_calc_on_load_pending':
+        warnings.append('saved_cache_full_calc_on_load')
+    elif package['saved_cache_source'] == 'unknown':
+        warnings.append('saved_cache_writer_unverified')
     try:
         formulas = fastpyxl.load_workbook(path, read_only=True, data_only=False, keep_links=False)
         cached = fastpyxl.load_workbook(path, read_only=True, data_only=True, keep_links=False)
@@ -152,6 +204,9 @@ def inspect_workbook(path):
                                 'blank_normalization': 'direct_additive_empty_cell_to_zero'},
               'thresholds': {}, 'warnings': warnings, 'package': package,
               'evidence': {'structural': 'unchecked', 'saved_cache': 'unchecked',
+                           'saved_cache_source': package['saved_cache_source'],
+                           'saved_cache_writer': package['saved_cache_writer'],
+                           'saved_cache_full_calc_on_load': package['full_calc_on_load'],
                            'exact_excel': 'pending', 'formula_profile': 'not_verified'}}
     try:
         required = set(EXTRA_SHEETS) | {PUBLIC, EXTERNAL, 'Input 1 - Basics', 'Macro-Debt_Data'}

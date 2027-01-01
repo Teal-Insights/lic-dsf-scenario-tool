@@ -64,6 +64,21 @@ CALCULATED_NOTES = {True: 'Calculated by this tool from the LIC-DSF template wor
 CHECK_NOTES = {'pending': 'These cases have not yet been checked against a fresh Excel recalculation.',
                'recorded': 'An exact Excel comparison is recorded for these cases.',
                'review': 'These cases need numerical review before use.'}
+_CACHE_SOURCE_ORDER = ('dsa_converter_excel_grapher', 'full_calc_on_load_pending', 'unknown', 'excel')
+CACHE_SOURCE_NOTES = {
+    'dsa_converter_excel_grapher': (
+        'Workbook saved values came from Teal Insights DSA converter (excel-grapher), not Desktop Excel; '
+        'open, recalculate and save in Desktop Excel before official use.'
+    ),
+    'full_calc_on_load_pending': (
+        'Workbook is marked for full recalculation on load in Excel; '
+        'open, recalculate and save in Desktop Excel before official use.'
+    ),
+    'unknown': (
+        'Workbook saved values do not identify Microsoft Excel as the writer; '
+        'open, recalculate and save in Desktop Excel before official use.'
+    ),
+}
 
 
 def _numeric(value):
@@ -148,7 +163,7 @@ def comparison_summary(comparison):
     labels = [_label(r.get('share_label'), f'Scenario {i+1}') for i,r in enumerate(runs)]
     if len(set(labels)) != len(labels) or 'Reference baseline' in labels:
         raise ValueError('Use distinct share labels, separate from Reference baseline.')
-    indexes=[];statuses=[];assumptions=[]
+    indexes=[];statuses=[];assumptions=[];cache_sources=[]
     metric_map={m[0]:m for m in METRICS}
     thresholds=None
     for run,label in zip(runs,labels):
@@ -156,6 +171,10 @@ def comparison_summary(comparison):
             raise ValueError('Shared explanations are required for this comparison format.')
         result=run['result']
         if result.get('workbook_sha256')!=sha: raise ValueError('All charts must share one workbook baseline.')
+        source=result.get('evidence',{}).get('saved_cache_source')
+        if source is not None and source not in _CACHE_SOURCE_ORDER:
+            raise ValueError('Unsupported saved-cache provenance.')
+        cache_sources.append(source or 'excel')
         idx={}
         for p in result.get('points',[]):
             metric=p.get('metric');year=p.get('year')
@@ -201,7 +220,9 @@ def comparison_summary(comparison):
     evidence=[{'scenario':label,'status':status} for label,status in zip(labels,statuses)]
     provenance={'kind':'official_illustrative_template' if sha==OFFICIAL_EXAMPLE_SHA else 'user_supplied_workbook',
                 'disclosure':ILLUSTRATIVE_DISCLOSURE if sha==OFFICIAL_EXAMPLE_SHA else None}
+    saved_cache_source=next((item for item in _CACHE_SOURCE_ORDER if item in cache_sources),'excel')
     return {'labels':labels,'comparator':labels[comparator_index], 'rows':rows,'provenance':provenance,
+            'saved_cache_source':saved_cache_source,
             'chart_context':context,
             'evidence':evidence,'assumptions':assumptions,'coverage':SCOPE,
             'year_convention':'Workbook year labels; sampled observations only.',
@@ -237,7 +258,8 @@ def verification_note(summary):
     statuses={e['status'] for e in summary['evidence']}
     check=('review' if 'Review required' in statuses else
            'pending' if any('pending' in s for s in statuses) else 'recorded')
-    return ' '.join(([ILLUSTRATIVE_NOTE] if illustrative else [])+[CALCULATED_NOTES[illustrative],CHECK_NOTES[check]])
+    cache_note=CACHE_SOURCE_NOTES.get(summary.get('saved_cache_source'))
+    return ' '.join(([ILLUSTRATIVE_NOTE] if illustrative else [])+[CALCULATED_NOTES[illustrative],CHECK_NOTES[check]]+([cache_note] if cache_note else []))
 
 
 def _denominator(metric):

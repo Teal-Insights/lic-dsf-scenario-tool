@@ -56,7 +56,7 @@ For optional advanced exchange, a separate [scenario file](docs/exchange-recover
 
 ## Evidence, safety and contribution
 
-[Verification](docs/verification.md) distinguishes file identity, supported structure, saved-cache consistency, application regression, cross-platform agreement and fresh Excel comparison. The repository includes reproducible tests and a scoped official-example regression reference. Published CI results and exact package evidence must identify the build actually tested.
+[Verification](docs/verification.md) distinguishes file identity, supported structure, saved-cache consistency, application regression, cross-platform agreement and fresh Excel comparison. When an uploaded workbook's saved cached values came from `Teal Insights DSA converter` (`excel-grapher`) or remain flagged `fullCalcOnLoad` rather than saved by Desktop Excel, intake stays non-blocking while the UI, calculation evidence, charts and briefing exports surface that provenance and recommend recalculating and saving in Desktop Excel before official or certifiable use. The repository includes reproducible tests and a scoped official-example regression reference. Published CI results and exact package evidence must identify the build actually tested.
 
 The alpha.2 source preserves the exact built-in teaching-resource bytes during Git checkout, including with Windows-style line-ending conversion. See the [resource-integrity checks](docs/verification.md#teaching-resource-checkout-integrity) for the reproduction and its limits.
 
