@@ -460,3 +460,20 @@ Uploaded object sizes and SHA-256 digests:
 - `/wheels/lic_dsf_scenario_tool-0.1.0a3-py3-none-any.whl`: 699,494 bytes, SHA-256 `cf56ad8b0d16a65487a0d75c492c756b7920149733ec3406e818ac2bba5857d8` (built cleanly without removed workaround modules `baked_rows.py` or `projection_axis.py`)
 
 Invalidation `IAAEJGJLO7QTY6NHD4BFIAHFCT` completed for `/*` on `E17B33HD6XO4KP`. The next request for `/` and each uploaded object returned `Miss from cloudfront` followed by `Hit from cloudfront` with exact byte-for-byte SHA-256 matches, `/app` returned the same 164,461 bytes as `workspace.html`, and the two deleted wheel paths returned HTTP 403. This check compared published bytes; it did not execute a calculation in a live browser. The result contract, evidence labels, absolute tolerance `1e-6`, and scoped 9 November Excel receipt are unchanged.
+
+## 31 December 2026: calculation library revision b1e5dc3
+
+The pinned `lic-dsf-2025-08-12` revision is now `b1e5dc3f73277e569ffc581526c9167badcf043a` (`excel-grapher` 25.11.2, deployed from `Teal-Insights/lic-dsf-extraction-pipeline@9595a201850cf970670d1beba1f349402dc25c0e`). The package version remains 0.1.0, and the Python 3.13 and `fastpyxl==1.1.1` requirements are unchanged. This revision updates `pyproject.toml`, `uv.lock`, `src/lic_dsf/engine.py`, `poc/browser/build_wheels.py`, `poc/browser/runtime.py`, and `tests/test_library_defects.py`.
+
+Within the generated library package, `lic_dsf_2025_08_12/excel.py` is regenerated from `excel-grapher` 25.11.2 (including `NPV` returning `0.0` over non-numeric ranges, `YEAR`/`MONTH`/`DAY`, Excel custom `TEXT` format parsing, KB 78113 `SUM`/`AVERAGE` zero snapping, approximate lookup error-cell skipping and type isolation, and 15-significant-digit comparisons), `data.py`/`internals.py`/`labels.py`/`model.py` are regenerated, the unused `pv_base_ida_scale_short_name` binding/argument is removed, and the `constants-list-dsa` measure dtype changes from `float` to `string`. No application workarounds were added or needed.
+
+On 31 December 2026 on CPython 3.13.5 (Windows AMD64) with `fastpyxl` 1.1.1 (`uv pip check` reporting all 17 installed packages compatible):
+
+- `scripts/verify_official_example.py` passed both control and lower-growth regression cases against the unchanged `tests/fixtures/official-example-regression.json` (606 checked leaves each, tolerance `1e-6`, `computed_unverified`, 76 of 76 saved-cache probes matched; fresh Excel verification not performed).
+- `tests/test_library_defects.py` passed all 8 checks.
+- `tests/test_shifted_projection.py` passed: the 2025-shifted official workbook matched the 2024 official samples across all 72 chart points at the same offset within `1e-6`.
+- `tests/test_shifted_projection_probes.py` passed all 76 probes against the 24 December public converter fixture (`2026-12-24_public-repro_converter-output.xlsm`, SHA-256 `477b37618aa240956fdc563bd68fcdeb652d285efdde35a26a20ee1f6987ddf5`) within `1e-6` (largest absolute numerical difference `1.1368683772161603e-13`, all four text sentinels exact).
+- `tests/test_briefing_pack.py` (9 of 9) and the remaining component suites (aside from the pre-existing sandbox-restricted `os.link` hardlink checks) passed.
+- `scripts/check_javascript.py` passed all 14 JavaScript suites, and `ruff check src tests scripts` passed.
+
+The calculation identity changes (`engine_revision` `b1e5dc3f73277e569ffc581526c9167badcf043a`, `core_sha256` `4efce1ce7453c459c332b830b6ddd9ad096eaf307c72a886b2dd3b3fe891441f`), invalidating earlier saved current-run matches. The regression fixture, locked tolerance `1e-6`, `exact_excel: pending` label, and the 9 November Excel receipt scope are unchanged. The public in-browser application at `https://d3iptw2fvdc3fp.cloudfront.net/` was not republished by this source change.

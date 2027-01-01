@@ -2,7 +2,7 @@
 
 These checks state the correct behavior. Do not weaken them, skip them, or
 retarget a shifted projection year at the 2024 snapshot. On
-lic-dsf-2025-08-12 98e4edbfe543, a negative growth delta is accepted, a
+lic-dsf-2025-08-12 b1e5dc3f7327, a negative growth delta is accepted, a
 projection year is evaluated dynamically from Input 1 - Basics C18, duplicate
 Input 4 IDA instrument labels evaluate natively, financing terms typed over
 Customized Scenario-External C21, C23 and C24 are imported, empty-string cells
@@ -24,7 +24,7 @@ from lic_dsf.compare import ATOL, compare_one
 from lic_dsf.ida21 import PUBLIC, EXTERNAL, cell
 from lic_dsf.workbook_cells import apply_number_cells, refresh_cached_numbers
 
-PIN = "98e4edbfe5435918f3634a15f4b29de8e402e00d"
+PIN = "b1e5dc3f73277e569ffc581526c9167badcf043a"
 FIXTURE_URL = (
     "https://github.com/Teal-Insights/lic-dsf-2025-08-12/raw/"
     f"{PIN}/tests/fixtures/workbook.xlsm"
